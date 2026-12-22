@@ -1,0 +1,71 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PORTFOLIO_WORKS, SITE, whatsappUrl } from '../data/site';
+---
+
+<BaseLayout title={`Economic — ${SITE.name}`} description="Web, SEO & GEO, GST & income tax, and market research.">
+  <section class="page-wrap">
+    <p class="eyebrow">Economic</p>
+    <h1>Tech, taxation, and practical systems.</h1>
+    <span class="gold-rule"></span>
+    <p class="lead">
+      Helping freelancers and small businesses build durable digital assets and stay compliant—without bloated stacks or jargon.
+    </p>
+
+    <div class="cap-grid">
+      <article id="web" class="cap-card">
+        <span class="tag tag-economic">01 · Primary</span>
+        <h2>Web, SEO &amp; GEO</h2>
+        <p>Fast, mobile-first websites, technical SEO, and Generative Engine Optimization so your business gets found on Google and AI search.</p>
+      </article>
+
+      <article id="tax" class="cap-card">
+        <span class="tag tag-economic">02 · Since 2017</span>
+        <h2>GST &amp; Income Tax</h2>
+        <p>Clean compliance systems, registration, returns, and practical automation for Indian entrepreneurs and small businesses.</p>
+      </article>
+
+      <article id="markets" class="cap-card">
+        <span class="tag tag-markets">03 · Educational Only</span>
+        <h2>Markets &amp; Mutual Funds</h2>
+        <p>Research and writing on mutual funds, trading arithmetic, and chart patterns. Strictly educational—no stock tips or advisory.</p>
+      </article>
+    </div>
+
+    <div class="section-head">
+      <h2>Selected Live Builds</h2>
+      <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" class="btn-primary" data-cursor="TALK">
+        Chat on WhatsApp
+      </a>
+    </div>
+
+    <div class="proof-grid">
+      {PORTFOLIO_WORKS.map((w) => (
+        <a href={w.url} target="_blank" rel="noopener noreferrer" class="proof-card" data-cursor="OPEN">
+          <span class="proof-tag">{w.tag}</span>
+          <h3>{w.title}</h3>
+          <span class="proof-url">{w.url.replace(/^https?:\/\//, '')}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-wrap { max-width: 1120px; margin: 0 auto; padding: 120px 24px 72px; }
+  .eyebrow { margin: 0 0 8px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--cat-ideas); }
+  h1 { font-size: clamp(2.1rem, 4vw, 3.2rem); color: var(--ink); }
+  .lead { max-width: 680px; font-family: var(--font-serif); font-size: 1.2rem; line-height: 1.6; color: var(--ink-soft); margin: 0 0 40px; }
+  .cap-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-bottom: 56px; }
+  .cap-card { background: var(--paper-raised); border: 1px solid var(--border); padding: 26px; border-radius: 6px; box-shadow: var(--shadow-quiet); }
+  .cap-card h2 { font-size: 1.45rem; margin: 14px 0 10px; }
+  .cap-card p { margin: 0; font-size: 0.95rem; line-height: 1.65; color: var(--muted); }
+  .section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+  .section-head h2 { font-size: 1.8rem; }
+  .proof-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+  .proof-card { background: var(--paper-raised); border: 1px solid var(--border); padding: 20px; border-radius: 6px; color: var(--ink); display: flex; flex-direction: column; gap: 8px; transition: border-color 0.2s ease; }
+  .proof-card:hover { border-color: var(--maroon); color: var(--ink); }
+  .proof-tag { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--maroon); }
+  .proof-card h3 { font-size: 1.15rem; }
+  .proof-url { font-size: 0.78rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+</style>

@@ -1,0 +1,550 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PORTFOLIO_WORKS, SITE, whatsappUrl } from '../data/site';
+
+// Duplicate works for seamless infinite marquee loop
+const loopWorks = [...PORTFOLIO_WORKS, ...PORTFOLIO_WORKS];
+---
+
+<BaseLayout cinema={true} showFooter={false} title={`${SITE.name} — ${SITE.role}`}>
+  <section class="cinema-stage" aria-label="Featured live websites showcase">
+    <!-- Giant ghost title behind strip -->
+    <div class="ghost-title" id="ghost-title" aria-hidden="true">BeUdyami</div>
+
+    <!-- Auto-moving infinite horizontal strip -->
+    <div class="strip-viewport" id="strip-viewport">
+      <div class="strip-track" id="strip-track">
+        {loopWorks.map((work, idx) => (
+          <button
+            type="button"
+            class="work-card"
+            data-url={work.url}
+            data-title={work.title}
+            data-tag={work.tag}
+            data-index={idx}
+            data-cursor="EXPAND"
+            aria-label={`Open live preview of ${work.title}`}
+          >
+            <img
+              src={work.image}
+              alt={`${work.title} live website screenshot`}
+              class="work-card-img"
+              loading="eager"
+              decoding="async"
+            />
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <!-- Magnetic BOOK ME button bottom-centre -->
+    <div class="book-wrap">
+      <button
+        type="button"
+        id="book-btn"
+        class="book-btn"
+        data-cursor="BOOK"
+      >
+        Book Me
+      </button>
+    </div>
+
+    <!-- Rotating badge bottom-right -->
+    <div class="rotating-badge" aria-hidden="true">
+      <svg viewBox="0 0 120 120" class="badge-svg">
+        <defs>
+          <path
+            id="badgeCircle"
+            d="M 60, 60 m -44, 0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0"
+          />
+        </defs>
+        <text class="badge-text">
+          <textPath href="#badgeCircle" startOffset="0%">
+            SONU OJHA • MISSION 2047 • BOOK ME •
+          </textPath>
+        </text>
+      </svg>
+      <span class="badge-seal">SO</span>
+    </div>
+  </section>
+
+  <!-- Live Website Expansion Modal -->
+  <div class="preview-modal" id="preview-modal" hidden aria-modal="true" role="dialog" aria-label="Live website preview">
+    <div class="preview-bar">
+      <div class="preview-meta">
+        <strong id="preview-title">Project</strong>
+        <span id="preview-url" class="preview-url"></span>
+      </div>
+      <div class="preview-actions">
+        <a id="preview-external" href="#" target="_blank" rel="noopener noreferrer" class="preview-link">
+          Open Live Site ↗
+        </a>
+        <button type="button" id="preview-close" class="preview-close">Close ✕</button>
+      </div>
+    </div>
+    <div class="preview-frame-wrap">
+      <iframe id="preview-iframe" title="Live site preview" loading="lazy" referrerpolicy="no-referrer"></iframe>
+    </div>
+  </div>
+
+  <!-- Booking Panel Modal -->
+  <div class="book-modal" id="book-modal" hidden aria-modal="true" role="dialog" aria-label="Book Sonu Ojha">
+    <div class="book-sheet" id="book-sheet">
+      <button type="button" class="book-close" id="book-close" aria-label="Close booking panel">✕</button>
+      <p class="book-kicker">BeUdyami · Direct Access</p>
+      <h2>Let's build something useful.</h2>
+      <span class="gold-rule"></span>
+      <p class="book-copy">
+        Websites, SEO &amp; GEO, or GST and income tax clarity—pick the fastest door.
+      </p>
+      <div class="book-options">
+        <a
+          href={whatsappUrl("Hi Sonu, I want to book a call via sonuojha.com.")}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-primary"
+          data-cursor="TALK"
+        >
+          Chat on WhatsApp ↗
+        </a>
+        <a
+          href={SITE.socials.instagram}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="book-alt"
+        >
+          DM 'TRIAL' on Instagram ↗
+        </a>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .cinema-stage {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--cinema-bg);
+  }
+
+  .ghost-title {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-serif);
+    font-size: clamp(3.5rem, 11vw, 12rem);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    color: var(--cinema-ink);
+    opacity: 0.07;
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .strip-viewport {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    padding: 40px 0;
+    z-index: 2;
+  }
+
+  .strip-track {
+    display: flex;
+    gap: 24px;
+    width: max-content;
+    will-change: transform;
+  }
+
+  .work-card {
+    flex: 0 0 320px;
+    height: 220px;
+    padding: 0;
+    border: 1px solid var(--cinema-border);
+    background-color: var(--cinema-surface);
+    color: var(--cinema-ink);
+    border-radius: 6px;
+    cursor: pointer;
+    overflow: hidden;
+    text-align: left;
+    transition: border-color 0.25s ease, transform 0.3s var(--ease-spring);
+  }
+
+  .work-card:hover {
+    border-color: var(--gold);
+  }
+
+  .work-card-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  /* Magnetic Book Me */
+  .book-wrap {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 50;
+  }
+
+  .book-btn {
+    padding: 13px 34px;
+    border-radius: 999px;
+    background-color: var(--maroon);
+    color: var(--cinema-ink);
+    border: 1.5px solid var(--gold);
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    will-change: transform;
+    transition: background-color 0.2s ease, transform 0.25s var(--ease-spring);
+  }
+
+  .book-btn:hover {
+    background-color: var(--maroon-hover);
+  }
+
+  /* Rotating Seal Badge */
+  .rotating-badge {
+    position: fixed;
+    right: 22px;
+    bottom: 18px;
+    width: 96px;
+    height: 96px;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .badge-svg {
+    width: 100%;
+    height: 100%;
+    animation: spinBadge 18s linear infinite;
+  }
+
+  .badge-text {
+    font-family: var(--font-sans);
+    font-size: 8.6px;
+    font-weight: 600;
+    letter-spacing: 1.6px;
+    fill: var(--gold);
+    text-transform: uppercase;
+  }
+
+  .badge-seal {
+    position: absolute;
+    font-family: var(--font-serif);
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--cinema-ink);
+  }
+
+  @keyframes spinBadge {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  /* Live Preview Modal */
+  .preview-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background-color: var(--cinema-bg);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .preview-modal[hidden] {
+    display: none;
+  }
+
+  .preview-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--cinema-border);
+    background-color: var(--cinema-surface);
+    color: var(--cinema-ink);
+    gap: 12px;
+  }
+
+  .preview-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .preview-url {
+    font-size: 0.78rem;
+    color: var(--cinema-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .preview-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .preview-link {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--gold);
+    white-space: nowrap;
+  }
+
+  .preview-close {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--cinema-border);
+    background: transparent;
+    color: var(--cinema-ink);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .preview-frame-wrap {
+    flex: 1;
+    width: 100%;
+    background: #FFFFFF;
+  }
+
+  .preview-frame-wrap iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  /* Booking Sheet Modal */
+  .book-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 210;
+    background-color: rgba(20, 18, 16, 0.72);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .book-modal[hidden] {
+    display: none;
+  }
+
+  .book-sheet {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    padding: 36px;
+    border-radius: 8px;
+    border: 1px solid var(--gold);
+    background-color: var(--cinema-surface);
+    color: var(--cinema-ink);
+  }
+
+  .book-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: transparent;
+    border: 1px solid var(--cinema-border);
+    color: var(--cinema-ink);
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+
+  .book-kicker {
+    margin: 0 0 10px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  .book-sheet h2 {
+    font-size: 1.9rem;
+    line-height: 1.15;
+  }
+
+  .book-copy {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--cinema-muted);
+    margin: 0 0 24px;
+  }
+
+  .book-options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .book-alt {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 20px;
+    border-radius: 999px;
+    border: 1px solid var(--cinema-ink);
+    color: var(--cinema-ink);
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .badge-svg {
+      animation: none;
+    }
+  }
+
+  @media (max-width: 680px) {
+    .work-card {
+      flex: 0 0 260px;
+      height: 185px;
+    }
+    .rotating-badge {
+      width: 74px;
+      height: 74px;
+      right: 12px;
+      bottom: 14px;
+    }
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const track = document.getElementById('strip-track');
+  const viewport = document.getElementById('strip-viewport');
+  const ghostTitle = document.getElementById('ghost-title');
+
+  let paused = false;
+  let modalOpen = false;
+  let x = 0;
+  let speed = 1.6;
+  let currentSpeed = speed;
+
+  if (track && viewport && !reduced) {
+    const step = () => {
+      const targetSpeed = paused || modalOpen ? 0 : speed;
+      currentSpeed += (targetSpeed - currentSpeed) * 0.08;
+      x -= currentSpeed;
+
+      const halfWidth = track.scrollWidth / 2;
+      if (Math.abs(x) >= halfWidth) {
+        x += halfWidth;
+      }
+
+      const skew = -currentSpeed * 1.4;
+      gsap.set(track, { x, skewX: skew });
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+
+    viewport.addEventListener('mouseenter', () => { paused = true; });
+    viewport.addEventListener('mouseleave', () => { paused = false; });
+    viewport.addEventListener('touchstart', () => { paused = !paused; }, { passive: true });
+  }
+
+  // Update ghost title on card hover + open live site modal on click
+  const modal = document.getElementById('preview-modal');
+  const iframe = document.getElementById('preview-iframe') as HTMLIFrameElement | null;
+  const previewTitle = document.getElementById('preview-title');
+  const previewUrl = document.getElementById('preview-url');
+  const previewExternal = document.getElementById('preview-external') as HTMLAnchorElement | null;
+  const previewClose = document.getElementById('preview-close');
+
+  document.querySelectorAll('.work-card').forEach((card) => {
+    card.addEventListener('mouseenter', () => {
+      const title = card.getAttribute('data-title');
+      if (ghostTitle && title) ghostTitle.textContent = title;
+    });
+
+    card.addEventListener('click', () => {
+      const url = card.getAttribute('data-url') || '';
+      const title = card.getAttribute('data-title') || '';
+      if (!modal || !iframe) return;
+      modalOpen = true;
+      if (previewTitle) previewTitle.textContent = title;
+      if (previewUrl) previewUrl.textContent = url;
+      if (previewExternal) previewExternal.href = url;
+      iframe.src = url;
+      modal.hidden = false;
+      if (!reduced) {
+        gsap.fromTo(modal, { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.45, ease: 'back.out(1.6)' });
+      }
+    });
+  });
+
+  previewClose?.addEventListener('click', () => {
+    if (!modal || !iframe) return;
+    modal.hidden = true;
+    iframe.src = 'about:blank';
+    modalOpen = false;
+  });
+
+  // Magnetic BOOK ME button + spring sheet
+  const bookBtn = document.getElementById('book-btn');
+  const bookModal = document.getElementById('book-modal');
+  const bookSheet = document.getElementById('book-sheet');
+  const bookClose = document.getElementById('book-close');
+
+  if (bookBtn && !reduced) {
+    bookBtn.addEventListener('mousemove', (e) => {
+      const rect = bookBtn.getBoundingClientRect();
+      const dx = e.clientX - (rect.left + rect.width / 2);
+      const dy = e.clientY - (rect.top + rect.height / 2);
+      gsap.to(bookBtn, { x: dx * 0.25, y: dy * 0.25, scale: 1.07, duration: 0.3, ease: 'power3.out' });
+    });
+    bookBtn.addEventListener('mouseleave', () => {
+      gsap.to(bookBtn, { x: 0, y: 0, scale: 1, duration: 0.45, ease: 'elastic.out(1, 0.5)' });
+    });
+  }
+
+  bookBtn?.addEventListener('click', () => {
+    if (!bookModal) return;
+    modalOpen = true;
+    bookModal.hidden = false;
+    if (bookSheet && !reduced) {
+      gsap.fromTo(bookSheet, { opacity: 0, y: 28, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: 'back.out(1.8)' });
+    }
+  });
+
+  const closeBook = () => {
+    if (!bookModal) return;
+    bookModal.hidden = true;
+    modalOpen = false;
+  };
+  bookClose?.addEventListener('click', closeBook);
+  bookModal?.addEventListener('click', (e) => {
+    if (e.target === bookModal) closeBook();
+  });
+</script>

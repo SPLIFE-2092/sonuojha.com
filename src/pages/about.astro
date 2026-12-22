@@ -1,0 +1,380 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { IDEA_CARDS, SITE } from '../data/site';
+---
+
+<BaseLayout
+  title={`About — ${SITE.name}`}
+  description="I'm Sonu, founder of BeUdyami. Tech, taxation, and exploring ideas."
+>
+  <section class="about-stage">
+    <div class="about-statement-wrap">
+      <p class="about-statement">
+        I'm Sonu, founder of BeUdyami. I believe every freelancer should become
+        an entrepreneur — so I build their websites, and I take care of their GST
+        and income tax. Tech and taxation, that's my world. In my free time you'll
+        usually find me{' '}
+        <button
+          type="button"
+          id="ideas-trigger"
+          class="ideas-trigger"
+          data-cursor="EXPLORE"
+        >
+          exploring ideas
+        </button>{' '}
+        — and writing about them.
+      </p>
+      <p class="about-hint">Hover or tap “exploring ideas” to open the 3D ideas cylinder.</p>
+    </div>
+
+    <!-- Bottom-left photo stack -->
+    <div class="photo-stack" aria-label="Locations">
+      <div class="photo-card photo-3">
+        <span>India · Mission 2047</span>
+      </div>
+      <div class="photo-card photo-2">
+        <span>Kolkata</span>
+      </div>
+      <div class="photo-card photo-1">
+        <span>Arrah, Bihar</span>
+      </div>
+    </div>
+
+    <!-- Bottom-right personal socials -->
+    <div class="about-socials">
+      <a href={SITE.socials.instagram} target="_blank" rel="noopener noreferrer" data-cursor="OPEN">Instagram</a>
+      <a href={SITE.socials.threads} target="_blank" rel="noopener noreferrer" data-cursor="OPEN">Threads</a>
+      <a href={SITE.socials.linkedin} target="_blank" rel="noopener noreferrer" data-cursor="OPEN">LinkedIn</a>
+    </div>
+  </section>
+
+  <!-- 3D Ideas Cylinder Overlay (Three.js) -->
+  <div class="cylinder-overlay" id="cylinder-overlay" hidden aria-modal="true" role="dialog" aria-label="3D ideas cylinder">
+    <button type="button" class="cylinder-close" id="cylinder-close">Close ✕</button>
+    <div class="cylinder-center-portrait" aria-hidden="true">SO</div>
+    <div class="cylinder-canvas-wrap" id="cylinder-mount"></div>
+    <div class="cylinder-links" aria-label="Quick idea links">
+      {IDEA_CARDS.map((card) => (
+        <a href={card.href} class={`tag tag-${card.category}`} data-cursor="READ">
+          {card.title}
+        </a>
+      ))}
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .about-stage {
+    position: relative;
+    min-height: 100vh;
+    padding: 96px 32px 150px;
+    max-width: 1080px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .about-statement {
+    font-family: var(--font-serif);
+    font-size: clamp(1.75rem, 3.6vw, 3.1rem);
+    line-height: 1.22;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    max-width: 960px;
+    margin: 0;
+  }
+
+  .ideas-trigger {
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
+    color: var(--maroon);
+    background: none;
+    border: none;
+    border-bottom: 2px solid var(--gold);
+    padding: 0 2px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .ideas-trigger:hover {
+    background-color: var(--gold-soft);
+    color: var(--ink);
+  }
+
+  .about-hint {
+    margin: 24px 0 0;
+    font-size: 0.8rem;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+
+  /* Bottom-left photo stack */
+  .photo-stack {
+    position: fixed;
+    left: 28px;
+    bottom: 84px;
+    width: 150px;
+    height: 110px;
+    z-index: 20;
+  }
+
+  .photo-card {
+    position: absolute;
+    inset: 0;
+    background-color: var(--paper-raised);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-quiet);
+    border-radius: 4px;
+    padding: 10px;
+    display: flex;
+    align-items: flex-end;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    transition: transform 0.4s var(--ease-spring);
+  }
+
+  .photo-1 { transform: rotate(-5deg); z-index: 3; }
+  .photo-2 { transform: rotate(4deg) translate(8px, -6px); z-index: 2; }
+  .photo-3 { transform: rotate(-10deg) translate(-8px, -10px); z-index: 1; }
+
+  .photo-stack:hover .photo-1 { transform: rotate(-2deg) translate(-24px, -6px); }
+  .photo-stack:hover .photo-2 { transform: rotate(8deg) translate(46px, -14px); }
+  .photo-stack:hover .photo-3 { transform: rotate(-16deg) translate(-64px, -22px); }
+
+  /* Bottom-right socials */
+  .about-socials {
+    position: fixed;
+    right: 28px;
+    bottom: 84px;
+    display: flex;
+    gap: 10px;
+    z-index: 20;
+  }
+
+  .about-socials a {
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background-color: var(--paper-raised);
+    color: var(--ink);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .about-socials a:hover {
+    border-color: var(--maroon);
+    color: var(--maroon);
+  }
+
+  /* 3D Cylinder Overlay */
+  .cylinder-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 180;
+    background-color: var(--paper);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .cylinder-overlay[hidden] {
+    display: none;
+  }
+
+  .cylinder-close {
+    position: fixed;
+    top: 22px;
+    right: 24px;
+    z-index: 195;
+    padding: 8px 18px;
+    border-radius: 999px;
+    border: 1px solid var(--ink);
+    background: var(--paper-raised);
+    color: var(--ink);
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .cylinder-center-portrait {
+    position: fixed;
+    z-index: 182;
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    border: 2px solid var(--gold);
+    background-color: var(--paper-muted);
+    color: var(--maroon);
+    font-family: var(--font-serif);
+    font-size: 2rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .cylinder-canvas-wrap {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    z-index: 185;
+    cursor: grab;
+  }
+
+  .cylinder-canvas-wrap:active {
+    cursor: grabbing;
+  }
+
+  .cylinder-links {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 195;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    max-width: 90vw;
+  }
+
+  @media (max-width: 720px) {
+    .photo-stack,
+    .about-socials {
+      position: static;
+      margin-top: 32px;
+    }
+    .about-socials {
+      flex-wrap: wrap;
+    }
+  }
+</style>
+
+<script>
+  import * as THREE from 'three';
+  import { IDEA_CARDS } from '../data/site';
+
+  const trigger = document.getElementById('ideas-trigger');
+  const overlay = document.getElementById('cylinder-overlay');
+  const closeBtn = document.getElementById('cylinder-close');
+  const mount = document.getElementById('cylinder-mount');
+  let initialized = false;
+  let animId = 0;
+
+  function makeCardTexture(label: string) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 300;
+    const ctx = canvas.getContext('2d')!;
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    ctx.fillStyle = isDark ? '#1F1C16' : '#FFFFFF';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = '#C9A227';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(12, 12, canvas.width - 24, canvas.height - 24);
+    ctx.fillStyle = isDark ? '#EDE6DA' : '#1A1A18';
+    ctx.font = '600 44px "Source Serif 4", Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, canvas.width / 2, canvas.height / 2);
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.needsUpdate = true;
+    return texture;
+  }
+
+  function initCylinder() {
+    if (initialized || !mount) return;
+    initialized = true;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.z = 8.2;
+
+    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    mount.appendChild(renderer.domElement);
+
+    const group = new THREE.Group();
+    scene.add(group);
+
+    const radius = 3.8;
+    const count = IDEA_CARDS.length;
+
+    IDEA_CARDS.forEach((card, i) => {
+      const angle = (i / count) * Math.PI * 2;
+      const geo = new THREE.PlaneGeometry(2.15, 1.26, 12, 1);
+      // Slight cylindrical curve
+      const pos = geo.attributes.position;
+      for (let v = 0; v < pos.count; v++) {
+        const vx = pos.getX(v);
+        pos.setZ(v, -Math.pow(vx, 2) * 0.08);
+      }
+      geo.computeVertexNormals();
+
+      const mat = new THREE.MeshBasicMaterial({
+        map: makeCardTexture(card.title),
+        side: THREE.DoubleSide,
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(Math.sin(angle) * radius, (i % 2 === 0 ? 0.35 : -0.35), Math.cos(angle) * radius);
+      mesh.rotation.y = angle;
+      group.add(mesh);
+    });
+
+    let dragging = false;
+    let lastX = 0;
+    let targetRot = 0;
+
+    mount.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; });
+    window.addEventListener('pointerup', () => { dragging = false; });
+    window.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      targetRot += (e.clientX - lastX) * 0.008;
+      lastX = e.clientX;
+    });
+    mount.addEventListener('wheel', (e) => {
+      targetRot += e.deltaY * 0.0018;
+    }, { passive: true });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const renderLoop = () => {
+      animId = requestAnimationFrame(renderLoop);
+      if (!dragging) targetRot += 0.0022;
+      group.rotation.y += (targetRot - group.rotation.y) * 0.08;
+      renderer.render(scene, camera);
+    };
+    renderLoop();
+  }
+
+  trigger?.addEventListener('click', () => {
+    if (!overlay) return;
+    overlay.hidden = false;
+    initCylinder();
+  });
+
+  closeBtn?.addEventListener('click', () => {
+    if (!overlay) return;
+    overlay.hidden = true;
+    if (animId) cancelAnimationFrame(animId);
+    initialized = false;
+    if (mount) mount.innerHTML = '';
+  });
+</script>

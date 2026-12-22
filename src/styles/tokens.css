@@ -1,0 +1,75 @@
+/* sonuojha.com — Single source of truth for all colour tokens (from DESIGN.md) */
+
+:root {
+  /* Core palette (light theme, default) */
+  --paper: #FAF7F2;
+  --paper-raised: #FFFFFF;
+  --paper-muted: #F1EAE0;
+  --ink: #1A1A18;
+  --ink-soft: #3D3A35;
+  --muted: #6B6660;
+  --border: #E3DACA;
+  --maroon: #7B2D26;
+  --maroon-hover: #5E211B;
+  --gold: #C9A227;
+  --gold-soft: #E8D9A8;
+
+  /* Dark cinematic Home surface */
+  --cinema-bg: #141210;
+  --cinema-surface: #1F1C16;
+  --cinema-ink: #FAF7F2;
+  --cinema-muted: #A89F91;
+  --cinema-border: #373126;
+
+  /* Blog category tag colours (outline pills only) */
+  --cat-economic: #7B2D26;
+  --cat-ideas: #9A7B1A;
+  --cat-markets: #2E5E3F;
+  --cat-culture: #2F6B6B;
+
+  /* Typography */
+  --font-serif: 'Source Serif 4', Georgia, serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Motion */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --shadow-quiet: 0 1px 3px rgba(26, 26, 24, 0.06);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #16140F;
+    --paper-raised: #1F1C16;
+    --paper-muted: #26221A;
+    --ink: #EDE6DA;
+    --ink-soft: #EDE6DA;
+    --muted: #A89F91;
+    --border: #373126;
+    --maroon: #C96F5A;
+    --maroon-hover: #E08A75;
+    --gold: #D4AF37;
+    --gold-soft: #373126;
+    --cat-economic: #C96F5A;
+    --cat-ideas: #D4AF37;
+    --cat-markets: #6FA684;
+    --cat-culture: #72A8A8;
+  }
+}
+
+:root[data-theme="dark"] {
+  --paper: #16140F;
+  --paper-raised: #1F1C16;
+  --paper-muted: #26221A;
+  --ink: #EDE6DA;
+  --ink-soft: #EDE6DA;
+  --muted: #A89F91;
+  --border: #373126;
+  --maroon: #C96F5A;
+  --maroon-hover: #E08A75;
+  --gold: #D4AF37;
+  --gold-soft: #373126;
+  --cat-economic: #C96F5A;
+  --cat-ideas: #D4AF37;
+  --cat-markets: #6FA684;
+  --cat-culture: #72A8A8;
+}

@@ -1,0 +1,46 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../data/site';
+
+const posts = (await getCollection('writing')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+---
+
+<BaseLayout title={`Writing — ${SITE.name}`} description="Essays on technology, taxation, markets, education, and ideas.">
+  <section class="page-wrap">
+    <p class="eyebrow">Writing</p>
+    <h1>Essays &amp; Notes</h1>
+    <span class="gold-rule"></span>
+    <p class="lead">Permanent, searchable essays connecting economic systems and philosophical ideas.</p>
+
+    <div class="post-list">
+      {posts.map((post) => (
+        <a href={`/writing/${post.id}`} class="post-item" data-cursor="READ">
+          <div class="post-meta">
+            <span class={`tag tag-${post.data.category}`}>{post.data.categoryLabel}</span>
+            <time datetime={post.data.date.toISOString()}>
+              {post.data.date.toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' })}
+            </time>
+          </div>
+          <h2>{post.data.title}</h2>
+          <p>{post.data.description}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-wrap { max-width: 780px; margin: 0 auto; padding: 120px 24px 72px; }
+  .eyebrow { margin: 0 0 8px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--cat-ideas); }
+  h1 { font-size: clamp(2.1rem, 4vw, 3.2rem); }
+  .lead { font-family: var(--font-serif); font-size: 1.15rem; line-height: 1.6; color: var(--ink-soft); margin: 0 0 36px; }
+  .post-list { display: flex; flex-direction: column; border-top: 1px solid var(--border); }
+  .post-item { display: block; padding: 26px 0; border-bottom: 1px solid var(--border); color: var(--ink); }
+  .post-item:hover h2 { color: var(--maroon); }
+  .post-meta { display: flex; align-items: center; gap: 14px; font-size: 0.78rem; color: var(--muted); margin-bottom: 10px; }
+  .post-item h2 { font-size: 1.6rem; margin-bottom: 8px; transition: color 0.2s ease; }
+  .post-item p { margin: 0; font-size: 0.96rem; line-height: 1.6; color: var(--muted); }
+</style>

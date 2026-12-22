@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/site';
+---
+
+<BaseLayout title={`Ideas — ${SITE.name}`} description="John Dewey education, Gramsci, Sanatana Dharma, cricket, cinema, and writers.">
+  <section class="page-wrap">
+    <p class="eyebrow">Ideas</p>
+    <h1>Thinking aloud, not preaching.</h1>
+    <span class="gold-rule"></span>
+    <p class="lead">
+      The philosophical side of the card—education, political theory, Dharma, literature, and popular culture.
+    </p>
+
+    <div class="ideas-grid">
+      <article id="dewey" class="idea-card">
+        <span class="tag tag-ideas">Education</span>
+        <h2>John Dewey &amp; Anti-Rote Learning</h2>
+        <p>Education is the biggest tool we have—when it teaches kids to think and build, not memorize answers for exams.</p>
+      </article>
+
+      <article id="gramsci" class="idea-card">
+        <span class="tag tag-ideas">Political Science</span>
+        <h2>Antonio Gramsci &amp; Narratives</h2>
+        <p>How institutions, culture, and everyday "common sense" shape what societies treat as inevitable.</p>
+      </article>
+
+      <article id="dharma" class="idea-card">
+        <span class="tag tag-ideas">Traditions</span>
+        <h2>Sanatana Dharma &amp; Abrahamic Thought</h2>
+        <p>Deep engagement with Indian civilizational philosophy alongside writing on Abrahamic traditions.</p>
+      </article>
+
+      <article id="culture" class="idea-card">
+        <span class="tag tag-culture">Culture</span>
+        <h2>Cricket, Cinema &amp; The Joker</h2>
+        <p>Game reading, storytelling, TV shows, and why morally ambiguous characters stay with us longer than perfect heroes.</p>
+      </article>
+
+      <article id="writers" class="idea-card">
+        <span class="tag tag-culture">Reading</span>
+        <h2>Writers &amp; Ideas Worth Keeping</h2>
+        <p>Essays sparked by historians, economists, philosophers, and storytellers across disciplines.</p>
+      </article>
+    </div>
+
+    <div class="cta-row">
+      <a href="/writing" class="btn-primary" data-cursor="READ">Read the Essays</a>
+      <a href="/about" class="btn-secondary">Back to About</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-wrap { max-width: 1080px; margin: 0 auto; padding: 120px 24px 72px; }
+  .eyebrow { margin: 0 0 8px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--cat-ideas); }
+  h1 { font-size: clamp(2.1rem, 4vw, 3.2rem); }
+  .lead { max-width: 680px; font-family: var(--font-serif); font-size: 1.2rem; line-height: 1.6; color: var(--ink-soft); margin: 0 0 40px; }
+  .ideas-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-bottom: 44px; }
+  .idea-card { background: var(--paper-raised); border: 1px solid var(--border); padding: 26px; border-radius: 6px; box-shadow: var(--shadow-quiet); }
+  .idea-card h2 { font-size: 1.38rem; margin: 14px 0 10px; }
+  .idea-card p { margin: 0; font-size: 0.95rem; line-height: 1.65; color: var(--muted); }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+</style>

@@ -1,0 +1,209 @@
+---
+import '@fontsource/source-serif-4/400.css';
+import '@fontsource/source-serif-4/600.css';
+import '@fontsource/source-serif-4/700.css';
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/inter/700.css';
+import '../styles/global.css';
+import { SITE, whatsappUrl } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  cinema?: boolean;
+  reading?: boolean;
+  showFooter?: boolean;
+}
+
+const {
+  title = `${SITE.name} — ${SITE.role}`,
+  description = `${SITE.name} — ${SITE.role}. ${SITE.mission} Websites, SEO/GEO, GST & income tax, and writing on ideas.`,
+  cinema = false,
+  reading = false,
+  showFooter = !cinema,
+} = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, SITE.url).href;
+const path = Astro.url.pathname;
+const isHome = path === '/';
+const isAbout = path.startsWith('/about');
+
+const personSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: SITE.name,
+  jobTitle: SITE.role,
+  url: SITE.url,
+  description: SITE.mission,
+  worksFor: {
+    '@type': 'Organization',
+    name: 'BeUdyami',
+    url: SITE.beudyamiUrl,
+  },
+  sameAs: [
+    SITE.beudyamiUrl,
+    SITE.socials.instagram,
+    SITE.socials.threads,
+    SITE.socials.linkedin,
+    SITE.socials.beudyamiInstagram,
+    SITE.socials.beudyamiThreads,
+  ],
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content={reading ? 'article' : 'website'} />
+    <meta name="theme-color" content={cinema ? '#141210' : '#FAF7F2'} />
+    <script type="application/ld+json" set:html={JSON.stringify(personSchema)} />
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('so-theme');
+          if (saved === 'dark' || saved === 'light') {
+            document.documentElement.setAttribute('data-theme', saved);
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class:list={[{ 'theme-cinema': cinema, 'is-reading-page': reading }]}>
+    <header class="site-chrome">
+      <a href="/" class="chrome-brand" data-cursor="HOME" aria-label="Sonu Ojha — Home">
+        <img
+          src="/logo.png"
+          alt="Sonu Ojha — Founder, BeUdyami"
+          class="brand-sig"
+          width="148"
+          height="64"
+        />
+      </a>
+
+      <nav class="chrome-nav" aria-label="Primary navigation">
+        <a href="/" class:list={[{ 'is-active': isHome }]}>Home</a>
+        <a href="/about" class:list={[{ 'is-active': isAbout }]}>About</a>
+      </nav>
+
+      <div class="chrome-actions">
+        <button
+          id="theme-toggle"
+          class="theme-toggle"
+          type="button"
+          aria-label="Toggle light or dark theme"
+          title="Toggle theme"
+        >
+          ◐
+        </button>
+        <a
+          href={whatsappUrl()}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="chrome-wa"
+          data-cursor="TALK"
+        >
+          <span aria-hidden="true">↗</span>
+          <span>WhatsApp</span>
+        </a>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    {showFooter && (
+      <footer class="site-footer">
+        <div>
+          © {new Date().getFullYear()} {SITE.name} · {SITE.mission}
+        </div>
+        <div class="site-footer-links">
+          <a href="/economic">Economic</a>
+          <a href="/ideas">Ideas</a>
+          <a href="/writing">Writing</a>
+          <a href={SITE.socials.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>
+          <a href={SITE.socials.threads} target="_blank" rel="noopener noreferrer">Threads</a>
+          <a href={SITE.socials.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        </div>
+      </footer>
+    )}
+
+    <div class="custom-cursor-dot" id="cursor-dot" aria-hidden="true"></div>
+    <div class="custom-cursor-ring" id="cursor-ring" aria-hidden="true"></div>
+
+    <script>
+      import { gsap } from 'gsap';
+
+      // Theme toggle
+      const toggle = document.getElementById('theme-toggle');
+      toggle?.addEventListener('click', () => {
+        const root = document.documentElement;
+        const current = root.getAttribute('data-theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const isDark = current ? current === 'dark' : prefersDark;
+        const next = isDark ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('so-theme', next);
+        } catch {}
+      });
+
+      // Playful GSAP quickTo cursor (desktop + non-reduced motion only)
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const finePointer = window.matchMedia('(pointer: fine)').matches;
+      const isReading = document.body.classList.contains('is-reading-page');
+
+      if (!reduced && finePointer) {
+        const dot = document.getElementById('cursor-dot');
+        const ring = document.getElementById('cursor-ring');
+        if (dot && ring) {
+          if (isReading) ring.classList.add('is-reading');
+          const xDot = gsap.quickTo(dot, 'left', { duration: 0.08, ease: 'power3.out' });
+          const yDot = gsap.quickTo(dot, 'top', { duration: 0.08, ease: 'power3.out' });
+          const xRing = gsap.quickTo(ring, 'left', { duration: 0.35, ease: 'power3.out' });
+          const yRing = gsap.quickTo(ring, 'top', { duration: 0.35, ease: 'power3.out' });
+
+          window.addEventListener('mousemove', (e) => {
+            dot.style.opacity = '1';
+            ring.style.opacity = '1';
+            xDot(e.clientX);
+            yDot(e.clientY);
+            xRing(e.clientX);
+            yRing(e.clientY);
+          });
+
+          window.addEventListener('mousedown', () => {
+            gsap.fromTo(ring, { scale: 0.85 }, { scale: 1, duration: 0.35, ease: 'back.out(2.2)' });
+          });
+
+          const bindCursorTargets = () => {
+            document.querySelectorAll('[data-cursor]').forEach((el) => {
+              el.addEventListener('mouseenter', () => {
+                if (isReading) return;
+                const label = el.getAttribute('data-cursor') || '';
+                ring.textContent = label;
+                ring.classList.add('is-expanded');
+              });
+              el.addEventListener('mouseleave', () => {
+                ring.textContent = '';
+                ring.classList.remove('is-expanded');
+              });
+            });
+          };
+          bindCursorTargets();
+        }
+      }
+    </script>
+  </body>
+</html>
