@@ -166,11 +166,15 @@ import { IDEA_CARDS, SITE } from '../data/site';
   .cylinder-overlay {
     position: fixed;
     inset: 0;
+    height: 100dvh;
     z-index: 180;
     background-color: var(--paper);
     display: flex;
     align-items: center;
     justify-content: center;
+    overflow: hidden;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 
   .cylinder-overlay[hidden] {
@@ -179,8 +183,8 @@ import { IDEA_CARDS, SITE } from '../data/site';
 
   .cylinder-close {
     position: fixed;
-    top: 22px;
-    right: 24px;
+    top: calc(16px + env(safe-area-inset-top, 0px));
+    right: 16px;
     z-index: 195;
     padding: 8px 18px;
     border-radius: 999px;
@@ -196,15 +200,18 @@ import { IDEA_CARDS, SITE } from '../data/site';
 
   .cylinder-center-portrait {
     position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
     z-index: 182;
-    width: 112px;
-    height: 112px;
+    width: 96px;
+    height: 96px;
     border-radius: 50%;
     border: 2px solid var(--gold);
     background-color: var(--paper-muted);
     color: var(--maroon);
     font-family: var(--font-serif);
-    font-size: 2rem;
+    font-size: 1.8rem;
     font-weight: 700;
     display: flex;
     align-items: center;
@@ -226,7 +233,7 @@ import { IDEA_CARDS, SITE } from '../data/site';
 
   .cylinder-links {
     position: fixed;
-    bottom: 24px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
     left: 50%;
     transform: translateX(-50%);
     z-index: 195;
@@ -234,7 +241,35 @@ import { IDEA_CARDS, SITE } from '../data/site';
     flex-wrap: wrap;
     justify-content: center;
     gap: 8px;
-    max-width: 90vw;
+    max-width: 92vw;
+  }
+
+  @media (max-width: 680px) {
+    .cylinder-center-portrait {
+      width: 68px;
+      height: 68px;
+      font-size: 1.35rem;
+      top: 46%;
+    }
+    .cylinder-links {
+      left: 0;
+      right: 0;
+      transform: none;
+      max-width: 100vw;
+      flex-wrap: nowrap;
+      justify-content: flex-start;
+      overflow-x: auto;
+      padding: 8px 16px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .cylinder-links::-webkit-scrollbar {
+      display: none;
+    }
+    .cylinder-links .tag {
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
   }
 
   @media (max-width: 720px) {
@@ -271,15 +306,21 @@ import { IDEA_CARDS, SITE } from '../data/site';
   let initialized = false;
   let animId = 0;
 
+  function isDarkActive() {
+    const saved = document.documentElement.getAttribute('data-theme');
+    if (saved) return saved === 'dark';
+    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+
   function makeCardTexture(label: string) {
     const canvas = document.createElement('canvas');
     canvas.width = 512;
     canvas.height = 300;
     const ctx = canvas.getContext('2d')!;
-    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const isDark = isDarkActive();
     ctx.fillStyle = isDark ? '#1F1C16' : '#FFFFFF';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.strokeStyle = '#C9A227';
+    ctx.strokeStyle = isDark ? '#D4AF37' : '#C9A227';
     ctx.lineWidth = 6;
     ctx.strokeRect(12, 12, canvas.width - 24, canvas.height - 24);
     ctx.fillStyle = isDark ? '#EDE6DA' : '#1A1A18';
@@ -296,25 +337,33 @@ import { IDEA_CARDS, SITE } from '../data/site';
     if (initialized || !mount) return;
     initialized = true;
 
+    const w = mount.clientWidth || window.innerWidth;
+    const h = mount.clientHeight || window.innerHeight;
+    const aspect = w / Math.max(1, h);
+    const isPortrait = aspect < 1;
+
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.z = 8.2;
+    const camera = new THREE.PerspectiveCamera(45, aspect, 0.1, 100);
+    camera.position.z = isPortrait ? Math.max(10.8, 5.4 / aspect) : 8.2;
 
     const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setSize(w, h);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     mount.appendChild(renderer.domElement);
 
     const group = new THREE.Group();
+    if (isPortrait) group.position.y = 0.45;
     scene.add(group);
 
-    const radius = 3.8;
+    const radius = isPortrait ? 2.5 : 3.8;
+    const cardW = isPortrait ? 1.55 : 2.15;
+    const cardH = isPortrait ? 0.92 : 1.26;
     const count = IDEA_CARDS.length;
     const meshes: THREE.Mesh[] = [];
 
     IDEA_CARDS.forEach((card, i) => {
       const angle = (i / count) * Math.PI * 2;
-      const geo = new THREE.PlaneGeometry(2.15, 1.26, 12, 1);
+      const geo = new THREE.PlaneGeometry(cardW, cardH, 12, 1);
       // Slight cylindrical curve
       const pos = geo.attributes.position;
       for (let v = 0; v < pos.count; v++) {
@@ -328,7 +377,8 @@ import { IDEA_CARDS, SITE } from '../data/site';
         side: THREE.DoubleSide,
       });
       const mesh = new THREE.Mesh(geo, mat);
-      mesh.position.set(Math.sin(angle) * radius, (i % 2 === 0 ? 0.35 : -0.35), Math.cos(angle) * radius);
+      const yOffset = isPortrait ? (i % 2 === 0 ? 0.22 : -0.22) : (i % 2 === 0 ? 0.35 : -0.35);
+      mesh.position.set(Math.sin(angle) * radius, yOffset, Math.cos(angle) * radius);
       mesh.rotation.y = angle;
       mesh.userData = { href: card.href, title: card.title };
       group.add(mesh);
