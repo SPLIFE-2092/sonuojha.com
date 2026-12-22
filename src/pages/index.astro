@@ -7,6 +7,26 @@ const total = PORTFOLIO_WORKS.length;
 
 <BaseLayout cinema={true} showFooter={false} title={`${SITE.name} — ${SITE.role}`}>
   <section class="cinema-stage" aria-label="Featured live websites showcase">
+    <!-- Animated Mission Headline between nav and 3D cylinder -->
+    <button
+      type="button"
+      class="mission-hero"
+      id="mission-hero"
+      aria-label="Every Freelancer becomes an Entrepreneur. Tap to replay animation."
+      data-cursor="REPLAY"
+    >
+      <span class="mission-kicker" id="mission-kicker">EVERY FREELANCER</span>
+      <span class="mission-main">
+        <span class="word-from" id="word-from">Freelancer</span>
+        <svg class="morph-arrow" id="morph-arrow" viewBox="0 0 64 20" aria-hidden="true">
+          <path id="arrow-shaft" d="M 2 10 L 54 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          <path id="arrow-head" d="M 46 3 L 56 10 L 46 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span class="word-to" id="word-to">Entrepreneur</span>
+      </span>
+      <span class="mission-sub" id="mission-sub">Websites · GST · Income Tax</span>
+    </button>
+
     <!-- Giant ghost title behind cylinder -->
     <div class="ghost-title" id="ghost-title" aria-hidden="true">BeUdyami</div>
 
@@ -118,12 +138,77 @@ const total = PORTFOLIO_WORKS.length;
   .cinema-stage {
     position: relative;
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
     background-color: var(--cinema-bg);
+    padding-top: 72px;
+  }
+
+  .mission-hero {
+    position: relative;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    background: none;
+    border: none;
+    padding: 4px 16px 0;
+    margin-bottom: -18px;
+    cursor: pointer;
+    text-align: center;
+    color: var(--cinema-ink);
+  }
+
+  .mission-kicker {
+    font-family: var(--font-sans);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  .mission-main {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-family: var(--font-serif);
+    font-size: clamp(1.45rem, 3.1vw, 2.55rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .word-from {
+    color: var(--cinema-ink);
+    opacity: 0.72;
+  }
+
+  .morph-arrow {
+    width: clamp(34px, 4.5vw, 56px);
+    height: 18px;
+    color: var(--gold);
+    flex-shrink: 0;
+  }
+
+  .word-to {
+    color: var(--gold);
+  }
+
+  .mission-sub {
+    font-family: var(--font-sans);
+    font-size: 0.74rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--cinema-muted);
   }
 
   .ghost-title {
@@ -437,6 +522,25 @@ const total = PORTFOLIO_WORKS.length;
   }
 
   @media (max-width: 680px) {
+    .cinema-stage {
+      padding-top: 66px;
+    }
+    .mission-hero {
+      margin-bottom: -6px;
+      gap: 4px;
+    }
+    .mission-main {
+      font-size: 1.32rem;
+      gap: 8px;
+    }
+    .morph-arrow {
+      width: 28px;
+      height: 14px;
+    }
+    .mission-sub {
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+    }
     .cylinder-ring,
     .work-card {
       width: 240px;
@@ -458,6 +562,64 @@ const total = PORTFOLIO_WORKS.length;
   import { gsap } from 'gsap';
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Animated mission headline (scramble decode + drawn arrow + spring morph, loops every 6s, tap to replay)
+  const missionHero = document.getElementById('mission-hero');
+  const kickerEl = document.getElementById('mission-kicker');
+  const wordFrom = document.getElementById('word-from');
+  const wordTo = document.getElementById('word-to');
+  const subEl = document.getElementById('mission-sub');
+  const shaft = document.getElementById('arrow-shaft') as SVGPathElement | null;
+  const head = document.getElementById('arrow-head') as SVGPathElement | null;
+
+  const TARGET_KICKER = 'EVERY FREELANCER';
+  const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  let scrambleTimer: number | undefined;
+
+  function runScramble(el: HTMLElement, text: string) {
+    let frame = 0;
+    const totalFrames = 20;
+    if (scrambleTimer) window.clearInterval(scrambleTimer);
+    scrambleTimer = window.setInterval(() => {
+      frame++;
+      const progress = frame / totalFrames;
+      el.textContent = text
+        .split('')
+        .map((ch, idx) => {
+          if (ch === ' ') return ' ';
+          if (idx / text.length < progress) return ch;
+          return CHARS[Math.floor(Math.random() * CHARS.length)];
+        })
+        .join('');
+      if (frame >= totalFrames) {
+        el.textContent = text;
+        window.clearInterval(scrambleTimer);
+      }
+    }, 28);
+  }
+
+  function playMissionSequence() {
+    if (reduced || !kickerEl || !wordFrom || !wordTo || !subEl || !shaft || !head) return;
+    runScramble(kickerEl, TARGET_KICKER);
+    const shaftLen = shaft.getTotalLength();
+    const headLen = head.getTotalLength();
+
+    const tl = gsap.timeline();
+    tl.set(shaft, { strokeDasharray: shaftLen, strokeDashoffset: shaftLen })
+      .set(head, { strokeDasharray: headLen, strokeDashoffset: headLen })
+      .fromTo(wordFrom, { opacity: 0, y: 12 }, { opacity: 0.72, y: 0, duration: 0.45, ease: 'back.out(1.7)' }, 0.1)
+      .to(shaft, { strokeDashoffset: 0, duration: 0.45, ease: 'power2.out' }, 0.35)
+      .to(head, { strokeDashoffset: 0, duration: 0.25, ease: 'power2.out' }, 0.65)
+      .fromTo(wordTo, { opacity: 0, y: 14, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: 'back.out(1.8)' }, 0.62)
+      .fromTo(subEl, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out' }, 0.95);
+  }
+
+  if (!reduced) {
+    playMissionSequence();
+    window.setInterval(playMissionSequence, 6000);
+    missionHero?.addEventListener('click', playMissionSequence);
+  }
+
   const ring = document.getElementById('cylinder-ring');
   const viewport = document.getElementById('cylinder-viewport');
   const ghostTitle = document.getElementById('ghost-title');
