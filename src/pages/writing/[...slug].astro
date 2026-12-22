@@ -25,12 +25,14 @@ const { Content } = await render(post);
     <header class="article-head">
       <div class="article-meta">
         <span class={`tag tag-${post.data.category}`}>{post.data.categoryLabel}</span>
-        <time datetime={post.data.date.toISOString()}>
-          {post.data.date.toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' })}
-        </time>
       </div>
       <h1>{post.data.title}</h1>
       <span class="gold-rule"></span>
+      {post.data.aeoAnswer && (
+        <aside class="aeo-box" aria-label="Direct Answer">
+          <strong>Direct Answer:</strong> {post.data.aeoAnswer}
+        </aside>
+      )}
     </header>
 
     <div class="article-body">
@@ -70,6 +72,16 @@ const { Content } = await render(post);
   .article-head h1 {
     font-size: clamp(2rem, 4vw, 2.75rem);
     line-height: 1.16;
+  }
+  .aeo-box {
+    margin: 20px 0 32px;
+    padding: 16px 20px;
+    border-left: 3px solid var(--gold);
+    background-color: var(--paper-muted);
+    font-family: var(--font-sans);
+    font-size: 0.94rem;
+    line-height: 1.65;
+    color: var(--ink-soft);
   }
   .article-body {
     font-family: var(--font-serif);

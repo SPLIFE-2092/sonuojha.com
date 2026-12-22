@@ -16,7 +16,7 @@ interface Props {
 
 const { topic } = Astro.props;
 const allPosts = (await getCollection('writing')).sort(
-  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+  (a, b) => (b.data.date?.valueOf() ?? 0) - (a.data.date?.valueOf() ?? 0)
 );
 const topicPosts = allPosts.filter((p) => p.data.topic === topic.slug);
 ---
@@ -40,9 +40,6 @@ const topicPosts = allPosts.filter((p) => p.data.topic === topic.slug);
             <a href={`/writing/${post.id}`} class="post-item" data-cursor="READ">
               <div class="post-meta">
                 <span class={`tag tag-${post.data.category}`}>{post.data.categoryLabel}</span>
-                <time datetime={post.data.date.toISOString()}>
-                  {post.data.date.toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' })}
-                </time>
               </div>
               <h3>{post.data.title}</h3>
               <p>{post.data.description}</p>

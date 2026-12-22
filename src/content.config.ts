@@ -6,10 +6,11 @@ const writing = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string(),
-    date: z.coerce.date(),
+    date: z.coerce.date().optional(),
     category: z.enum(['economic', 'ideas', 'markets', 'culture']),
     categoryLabel: z.string(),
     topic: z.string().optional(),
+    aeoAnswer: z.string().optional(),
     backLinkLabel: z.string().default('Explore Economic'),
     backLinkHref: z.string().default('/economic'),
   }),
