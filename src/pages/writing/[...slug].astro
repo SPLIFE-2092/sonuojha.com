@@ -35,6 +35,30 @@ const faqSchema =
         })),
       }
     : null;
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.data.title,
+  description: post.data.description,
+  url: new URL(Astro.url.pathname, SITE.url).href,
+  author: {
+    '@type': 'Person',
+    name: SITE.name,
+    jobTitle: SITE.role,
+    url: SITE.url,
+    worksFor: {
+      '@type': 'Organization',
+      name: 'BeUdyami',
+      url: SITE.beudyamiUrl,
+    },
+  },
+  publisher: {
+    '@type': 'Person',
+    name: SITE.name,
+    url: SITE.url,
+  },
+};
 ---
 
 <BaseLayout
@@ -42,6 +66,7 @@ const faqSchema =
   description={post.data.description}
   reading={true}
 >
+  <script type="application/ld+json" set:html={JSON.stringify(articleSchema)} />
   {faqSchema && (
     <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
   )}
@@ -52,6 +77,10 @@ const faqSchema =
         <span class={`tag tag-${post.data.category}`}>{post.data.categoryLabel}</span>
       </div>
       <h1>{post.data.title}</h1>
+      <p class="article-byline">
+        Written by <a href="/about"><strong>Sonu Ojha</strong></a>, Founder,{' '}
+        <a href={SITE.beudyamiUrl} target="_blank" rel="noopener noreferrer">BeUdyami</a>
+      </p>
       <span class="gold-rule"></span>
       {post.data.aeoAnswer && (
         <aside class="aeo-box" aria-label="Direct Answer">
@@ -63,6 +92,21 @@ const faqSchema =
     <div class="article-body">
       <Content />
     </div>
+
+    <aside class="authors-note" aria-label="Author's Note">
+      <strong>Author's Note:</strong> These reflections are personal views shared for honest thinking and discussion, with no intention to hurt any individual, community, or belief.
+    </aside>
+
+    <section class="author-box" aria-label="About the author">
+      <div class="author-monogram" aria-hidden="true">S.</div>
+      <div>
+        <p class="author-name">Written by <a href="/about">Sonu Ojha</a></p>
+        <p class="author-bio">
+          Founder, <a href={SITE.beudyamiUrl} target="_blank" rel="noopener noreferrer">BeUdyami</a>.
+          Building lean websites, handling GST &amp; income tax, and writing on education, economics, Dharma, and ideas.
+        </p>
+      </div>
+    </section>
 
     {relatedPosts.length > 0 && (
       <section class="related-wrap" aria-label="More essays on this topic">
@@ -118,6 +162,65 @@ const faqSchema =
   .article-head h1 {
     font-size: clamp(2rem, 4vw, 2.75rem);
     line-height: 1.16;
+  }
+  .article-byline {
+    margin: 12px 0 0;
+    font-family: var(--font-sans);
+    font-size: 0.86rem;
+    color: var(--muted);
+  }
+  .article-byline a {
+    color: var(--ink);
+  }
+  .article-byline a:hover {
+    color: var(--maroon);
+  }
+  .authors-note {
+    margin: 36px 0 24px;
+    padding: 14px 18px;
+    border-left: 2px solid var(--border);
+    font-family: var(--font-sans);
+    font-size: 0.86rem;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+  .author-box {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    background-color: var(--paper-raised);
+    border-radius: 6px;
+    margin-bottom: 12px;
+  }
+  .author-monogram {
+    flex: 0 0 46px;
+    width: 46px;
+    height: 46px;
+    border-radius: 10px;
+    background-color: var(--maroon);
+    color: var(--paper);
+    font-family: var(--font-serif);
+    font-size: 1.35rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .author-name {
+    margin: 0 0 4px;
+    font-family: var(--font-sans);
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .author-bio {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
+    line-height: 1.55;
+    color: var(--muted);
   }
   .aeo-box {
     margin: 20px 0 32px;
