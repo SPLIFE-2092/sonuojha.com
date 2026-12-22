@@ -323,6 +323,7 @@ import { IDEA_CARDS, SITE } from '../data/site';
 
     const radius = 3.8;
     const count = IDEA_CARDS.length;
+    const meshes: THREE.Mesh[] = [];
 
     IDEA_CARDS.forEach((card, i) => {
       const angle = (i / count) * Math.PI * 2;
@@ -342,19 +343,52 @@ import { IDEA_CARDS, SITE } from '../data/site';
       const mesh = new THREE.Mesh(geo, mat);
       mesh.position.set(Math.sin(angle) * radius, (i % 2 === 0 ? 0.35 : -0.35), Math.cos(angle) * radius);
       mesh.rotation.y = angle;
+      mesh.userData = { href: card.href, title: card.title };
       group.add(mesh);
+      meshes.push(mesh);
     });
 
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
     let dragging = false;
+    let dragMoved = false;
     let lastX = 0;
     let targetRot = 0;
 
-    mount.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; });
+    function updatePointer(e: PointerEvent) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    }
+
+    mount.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      dragMoved = false;
+      lastX = e.clientX;
+    });
     window.addEventListener('pointerup', () => { dragging = false; });
     window.addEventListener('pointermove', (e) => {
-      if (!dragging) return;
-      targetRot += (e.clientX - lastX) * 0.008;
-      lastX = e.clientX;
+      if (dragging) {
+        const dx = e.clientX - lastX;
+        if (Math.abs(dx) > 4) dragMoved = true;
+        targetRot += dx * 0.008;
+        lastX = e.clientX;
+      } else {
+        updatePointer(e);
+        raycaster.setFromCamera(pointer, camera);
+        const hits = raycaster.intersectObjects(meshes);
+        mount.style.cursor = hits.length > 0 ? 'pointer' : 'grab';
+      }
+    });
+    mount.addEventListener('click', (e) => {
+      if (dragMoved) return;
+      updatePointer(e as PointerEvent);
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(meshes);
+      if (hits.length > 0) {
+        const href = hits[0].object.userData?.href;
+        if (href) window.location.href = href;
+      }
     });
     mount.addEventListener('wheel', (e) => {
       targetRot += e.deltaY * 0.0018;
