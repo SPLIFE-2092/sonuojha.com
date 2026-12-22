@@ -73,12 +73,8 @@ const loopWorks = [...PORTFOLIO_WORKS, ...PORTFOLIO_WORKS];
     <div class="preview-bar">
       <div class="preview-meta">
         <strong id="preview-title">Project</strong>
-        <span id="preview-url" class="preview-url"></span>
       </div>
       <div class="preview-actions">
-        <a id="preview-external" href="#" target="_blank" rel="noopener noreferrer" class="preview-link">
-          Open Live Site ↗
-        </a>
         <button type="button" id="preview-close" class="preview-close">Close ✕</button>
       </div>
     </div>
@@ -478,8 +474,6 @@ const loopWorks = [...PORTFOLIO_WORKS, ...PORTFOLIO_WORKS];
   const modal = document.getElementById('preview-modal');
   const iframe = document.getElementById('preview-iframe') as HTMLIFrameElement | null;
   const previewTitle = document.getElementById('preview-title');
-  const previewUrl = document.getElementById('preview-url');
-  const previewExternal = document.getElementById('preview-external') as HTMLAnchorElement | null;
   const previewClose = document.getElementById('preview-close');
 
   document.querySelectorAll('.work-card').forEach((card) => {
@@ -494,8 +488,6 @@ const loopWorks = [...PORTFOLIO_WORKS, ...PORTFOLIO_WORKS];
       if (!modal || !iframe) return;
       modalOpen = true;
       if (previewTitle) previewTitle.textContent = title;
-      if (previewUrl) previewUrl.textContent = url;
-      if (previewExternal) previewExternal.href = url;
       iframe.src = url;
       modal.hidden = false;
       if (!reduced) {
