@@ -27,6 +27,7 @@ const total = PORTFOLIO_WORKS.length;
           <span class="sub-word">{w}</span>
         ))}
       </span>
+      <span class="mission-proof">15 LIVE WEBSITES · GST &amp; INCOME TAX HANDLED</span>
     </button>
 
     <!-- Giant ghost title behind cylinder -->
@@ -216,6 +217,16 @@ const total = PORTFOLIO_WORKS.length;
 
   .sub-word {
     display: inline-block;
+  }
+
+  .mission-proof {
+    margin-top: 8px;
+    font-family: var(--font-sans);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold);
   }
 
   .ghost-title {
@@ -530,32 +541,43 @@ const total = PORTFOLIO_WORKS.length;
 
   @media (max-width: 680px) {
     .cinema-stage {
-      padding-top: 66px;
+      padding: 76px 0 92px;
+      justify-content: space-between;
     }
     .mission-hero {
-      margin-bottom: -6px;
-      gap: 4px;
+      margin-bottom: 0;
+      gap: 6px;
+      padding: 0 18px;
     }
     .mission-main {
-      font-size: 1.38rem;
-      max-width: 300px;
+      font-size: clamp(2.15rem, 10vw, 2.55rem);
+      line-height: 1.06;
+      max-width: 350px;
     }
     .mission-sub {
-      font-size: 0.7rem;
-      max-width: 320px;
+      font-size: 0.78rem;
+      max-width: 330px;
+      margin-top: 4px;
+    }
+    .mission-proof {
+      font-size: 0.58rem;
+      letter-spacing: 0.12em;
+      margin-top: 4px;
+    }
+    .cylinder-viewport {
+      flex: 1;
+      width: 100%;
+      perspective: 1100px;
     }
     .cylinder-ring,
     .work-card {
-      width: 240px;
-      height: 152px;
-    }
-    .cylinder-viewport {
-      perspective: 1000px;
+      width: 78vw;
+      height: 42dvh;
     }
     .rotating-badge {
-      width: 74px;
-      height: 74px;
-      right: 12px;
+      width: 66px;
+      height: 66px;
+      right: 10px;
       bottom: 14px;
     }
   }
