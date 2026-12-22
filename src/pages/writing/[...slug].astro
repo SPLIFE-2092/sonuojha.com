@@ -1,7 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { SITE } from '../../data/site';
+import { SITE, TOPICS } from '../../data/site';
 
 export async function getStaticPaths() {
   const posts = await getCollection('writing');
@@ -13,6 +13,12 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content } = await render(post);
+
+const topicInfo = TOPICS.find((t) => t.slug === post.data.topic);
+const allPosts = await getCollection('writing');
+const relatedPosts = allPosts
+  .filter((p) => p.id !== post.id && post.data.topic && p.data.topic === post.data.topic)
+  .slice(0, 3);
 
 const faqSchema =
   post.data.faqs && post.data.faqs.length > 0
@@ -58,9 +64,30 @@ const faqSchema =
       <Content />
     </div>
 
+    {relatedPosts.length > 0 && (
+      <section class="related-wrap" aria-label="More essays on this topic">
+        <h2>Keep Reading</h2>
+        <div class="related-list">
+          {relatedPosts.map((rel) => (
+            <a href={`/writing/${rel.id}`} class="related-item" data-cursor="READ">
+              <span class="related-title">{rel.data.title}</span>
+              <span class="related-desc">{rel.data.description}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
     <footer class="article-end">
-      <a href={post.data.backLinkHref}>{post.data.backLinkLabel} →</a>
-      <a href="/writing">All essays</a>
+      {topicInfo ? (
+        <a href={`/topics/${topicInfo.slug}`} class="btn-secondary">
+          ← All {topicInfo.shortTitle} Essays
+        </a>
+      ) : (
+        <a href={post.data.backLinkHref} class="btn-secondary">
+          ← {post.data.backLinkLabel}
+        </a>
+      )}
     </footer>
   </article>
 </BaseLayout>
@@ -116,14 +143,49 @@ const faqSchema =
     text-decoration: underline;
     text-underline-offset: 3px;
   }
-  .article-end {
-    margin-top: 48px;
-    padding-top: 24px;
+  .related-wrap {
+    margin-top: 52px;
+    padding-top: 28px;
     border-top: 1px solid var(--border);
+  }
+  .related-wrap h2 {
+    font-size: 1.35rem;
+    margin: 0 0 18px;
+  }
+  .related-list {
     display: flex;
-    justify-content: space-between;
-    font-size: 0.9rem;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .related-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 16px 18px;
+    border: 1px solid var(--border);
+    background-color: var(--paper-raised);
+    border-radius: 6px;
+    color: var(--ink);
+    transition: border-color 0.2s ease;
+  }
+  .related-item:hover {
+    border-color: var(--maroon);
+    color: var(--ink);
+  }
+  .related-title {
+    font-family: var(--font-serif);
+    font-size: 1.12rem;
     font-weight: 600;
+  }
+  .related-desc {
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .article-end {
+    margin-top: 32px;
+    display: flex;
+    justify-content: flex-start;
   }
 </style>
 
