@@ -13,6 +13,22 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content } = await render(post);
+
+const faqSchema =
+  post.data.faqs && post.data.faqs.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: post.data.faqs.map((item) => ({
+          '@type': 'Question',
+          name: item.q,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: item.a,
+          },
+        })),
+      }
+    : null;
 ---
 
 <BaseLayout
@@ -20,6 +36,9 @@ const { Content } = await render(post);
   description={post.data.description}
   reading={true}
 >
+  {faqSchema && (
+    <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  )}
   <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
   <article class="article-wrap">
     <header class="article-head">

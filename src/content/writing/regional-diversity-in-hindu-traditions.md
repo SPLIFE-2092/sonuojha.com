@@ -4,7 +4,13 @@ description: "From food and festivals to funeral rites, regional diversity prove
 category: "ideas"
 categoryLabel: "Dharma & Thought"
 topic: "dharma-traditions"
+primaryKeyword: "regional diversity Hindu traditions"
 aeoAnswer: "Regional diversity in Hindu traditions—visible in varying festivals, rituals, and local customs across India—reflects a decentralized spiritual culture that adapts to local geography and community life instead of enforcing one uniform code."
+faqs:
+  - q: 'Why do Hindu rituals differ across Indian states?'
+    a: 'Because Sanatan Dharma grew organically as a decentralized tradition, allowing communities to express shared ethics through local language, geography, and custom.'
+  - q: 'Is regional diversity a flaw in Sanatan Dharma?'
+    a: 'No. It reflects natural human diversity and shows the tradition was never forced into one uniform code by a single committee.'
 backLinkLabel: "More in Sanatana Dharma & Abrahamic Traditions"
 backLinkHref: "/topics/dharma-traditions"
 ---

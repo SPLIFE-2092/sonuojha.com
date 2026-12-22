@@ -4,7 +4,13 @@ description: 'A plain look at why the Abrahamic "one god, one book" model clashe
 category: "ideas"
 categoryLabel: "Dharma & Thought"
 topic: "dharma-traditions"
+primaryKeyword: "Sanatan Dharma vs Abrahamic traditions"
 aeoAnswer: 'The "one god, one book" framework assumes every human being thinks, lives, and seeks truth the same way. Because humanity is naturally heterogeneous, Sanatan Dharma''s acceptance of multiple deities and paths reflects real human diversity rather than forcing uniformity through rigid dogma.'
+faqs:
+  - q: 'Why does the "one god, one book" model clash with human diversity?'
+    a: 'Because human beings differ naturally in temperament, region, language, and thought, a single uniform rule struggles to reflect that heterogeneous nature.'
+  - q: 'How does Sanatan Dharma handle human diversity?'
+    a: 'It accepts multiple deities and paths as an honest acknowledgment that different minds connect with truth in different ways.'
 backLinkLabel: "More in Sanatana Dharma & Abrahamic Traditions"
 backLinkHref: "/topics/dharma-traditions"
 ---

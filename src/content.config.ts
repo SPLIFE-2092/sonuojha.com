@@ -10,7 +10,16 @@ const writing = defineCollection({
     category: z.enum(['economic', 'ideas', 'markets', 'culture']),
     categoryLabel: z.string(),
     topic: z.string().optional(),
+    primaryKeyword: z.string().optional(),
     aeoAnswer: z.string().optional(),
+    faqs: z
+      .array(
+        z.object({
+          q: z.string(),
+          a: z.string(),
+        })
+      )
+      .optional(),
     backLinkLabel: z.string().default('Explore Economic'),
     backLinkHref: z.string().default('/economic'),
   }),

@@ -4,7 +4,13 @@ description: "Seen through a philosophical lens, the Joker exposes the hollow ru
 category: "ideas"
 categoryLabel: "Dharma & Thought"
 topic: "dharma-traditions"
+primaryKeyword: "Joker philosophy Western materialism"
 aeoAnswer: "Interpreted philosophically, the Joker exposes the hypocrisy of materialistic, civilized Western society by rejecting money, status, and rigid social rules—mirroring the Sanatan critique of illusion and attachment."
+faqs:
+  - q: 'How does the Joker connect to Sanatan principles philosophically?'
+    a: 'His rejection of money, status, and fake morality mirrors the Sanatan critique of illusion and attachment, even though Sanatan Dharma promotes detachment through clarity rather than violence.'
+  - q: 'What is the Joker criticizing in The Dark Knight?'
+    a: 'He exposes how fragile and hypocritical a materialistic, civilized framework becomes when comfort and status are threatened.'
 backLinkLabel: "More in Sanatana Dharma & Abrahamic Traditions"
 backLinkHref: "/topics/dharma-traditions"
 ---

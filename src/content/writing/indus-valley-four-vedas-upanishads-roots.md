@@ -4,7 +4,13 @@ description: "A concise guide to how the Indus Valley Civilization, the four Ved
 category: "ideas"
 categoryLabel: "Dharma & Thought"
 topic: "dharma-traditions"
+primaryKeyword: "four Vedas Upanishads Indian culture"
 aeoAnswer: "India's cultural roots run from the Indus Valley Civilization through the four Vedas (Rig, Yajur, Sama, Atharva), evolving into the philosophical inquiry of the Upanishads, Vedanta, Yoga, Buddhism, and Jainism."
+faqs:
+  - q: 'What are the four Vedas?'
+    a: 'The four Vedas are Rig Veda, Yajur Veda, Sama Veda, and Atharva Veda.'
+  - q: 'What connects the Vedas, Upanishads, and Vedanta?'
+    a: 'A continuous culture of observation, debate, and philosophical inquiry rooted in Indian civilization going back to the Indus Valley.'
 backLinkLabel: "More in Sanatana Dharma & Abrahamic Traditions"
 backLinkHref: "/topics/dharma-traditions"
 ---

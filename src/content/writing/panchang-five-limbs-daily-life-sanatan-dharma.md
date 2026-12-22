@@ -4,7 +4,13 @@ description: "A straightforward breakdown of the five limbs of the Hindu Panchan
 category: "ideas"
 categoryLabel: "Dharma & Thought"
 topic: "dharma-traditions"
+primaryKeyword: "Hindu Panchang daily life"
 aeoAnswer: "The Hindu Panchang tracks five limbs—Tithi, Vara, Nakshatra, Yoga, and Karana—to align daily activities, work, and rituals with natural cosmic cycles rather than treating time as flat and mechanical."
+faqs:
+  - q: 'What are the five limbs of the Panchang?'
+    a: 'The five limbs are Tithi, Vara, Nakshatra, Yoga, and Karana.'
+  - q: 'How does the Panchang apply to daily life?'
+    a: 'It encourages aligning work, rest, and reflection with natural cosmic rhythms instead of treating every hour as identical.'
 backLinkLabel: "More in Sanatana Dharma & Abrahamic Traditions"
 backLinkHref: "/topics/dharma-traditions"
 ---

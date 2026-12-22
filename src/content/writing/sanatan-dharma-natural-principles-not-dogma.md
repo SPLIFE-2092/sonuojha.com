@@ -4,7 +4,13 @@ description: "Unlike dogma-driven religions, Sanatan Dharma rests on natural pri
 category: "ideas"
 categoryLabel: "Dharma & Thought"
 topic: "dharma-traditions"
+primaryKeyword: "Sanatan Dharma natural principles"
 aeoAnswer: "Sanatan Dharma is best understood as a practical philosophy grounded in natural principles, ethical conduct, and non-accumulation rather than a dogma-based religion demanding blind obedience to a single authority."
+faqs:
+  - q: 'Is Sanatan Dharma a dogma-based religion?'
+    a: 'No. It functions primarily as a philosophy rooted in natural principles, ethics, duty, and non-accumulation rather than blind obedience to dogma.'
+  - q: 'Why do natural principles outlast rigid dogma?'
+    a: 'Natural principles hold up under questioning because they mirror how life and human trust actually work, whereas rigid dogma ages badly.'
 backLinkLabel: "More in Sanatana Dharma & Abrahamic Traditions"
 backLinkHref: "/topics/dharma-traditions"
 ---

@@ -4,7 +4,13 @@ description: "Modern capitalism rewards endless hoarding and artificial demand. 
 category: "ideas"
 categoryLabel: "Dharma & Thought"
 topic: "dharma-traditions"
+primaryKeyword: "Sanatan values vs modern capitalism"
 aeoAnswer: "Sanatan Dharma promotes non-accumulation (aparigraha), fairness, and decentralized markets as a counterweight to Western-style capitalism, which relies on profit hoarding and artificial demand driven by corporate branding."
+faqs:
+  - q: 'Does non-accumulation mean rejecting prosperity?'
+    a: 'No. Non-accumulation (aparigraha) discourages hoarding and greed from running markets while supporting fair, decentralized local trade.'
+  - q: 'How does modern capitalism create artificial demand?'
+    a: 'It promotes inflated non-essentials through branding and celebrity poster boys while sidelining basic everyday essentials.'
 backLinkLabel: "More in Sanatana Dharma & Abrahamic Traditions"
 backLinkHref: "/topics/dharma-traditions"
 ---

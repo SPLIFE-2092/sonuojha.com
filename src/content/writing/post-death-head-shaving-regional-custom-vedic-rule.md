@@ -4,7 +4,13 @@ description: "Questioning whether post-death head shaving is mandated by the Ved
 category: "ideas"
 categoryLabel: "Dharma & Thought"
 topic: "dharma-traditions"
+primaryKeyword: "post-death head shaving Vedas Garuda Purana"
 aeoAnswer: "Post-death head shaving (mundan) is not a universal Vedic mandate; it functions largely as a regional custom tied to later funerary texts such as the Garuda Purana (Preta Khand, chapters 3–12), which address impurity and mourning rites."
+faqs:
+  - q: 'Is post-death head shaving mandated by the Vedas?'
+    a: 'No. It operates largely as a regional custom rather than a universal Vedic mandate.'
+  - q: 'Which text discusses funeral rites and impurity periods?'
+    a: 'Later texts such as the Garuda Purana (Preta Khand, chapters 3–12) examine mourning rites and impurity periods.'
 backLinkLabel: "More in Sanatana Dharma & Abrahamic Traditions"
 backLinkHref: "/topics/dharma-traditions"
 ---
