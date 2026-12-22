@@ -6,7 +6,7 @@ export const SITE = {
   url: 'https://sonuojha.com',
   beudyamiUrl: 'https://beudyami.com',
   // Replace with real BeUdyami Business WhatsApp number (digits only, with country code)
-  whatsappNumber: '910000000000',
+  whatsappNumber: '918789977515',
   whatsappText: "Hi Sonu, I found you on sonuojha.com and would like to talk.",
   email: 'hello@beudyami.com',
   socials: {
