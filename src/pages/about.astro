@@ -40,13 +40,6 @@ import { IDEA_CARDS, SITE } from '../data/site';
     <button type="button" class="cylinder-close" id="cylinder-close">Close ✕</button>
     <div class="cylinder-center-portrait" aria-hidden="true">SO</div>
     <div class="cylinder-canvas-wrap" id="cylinder-mount"></div>
-    <div class="cylinder-links" aria-label="Quick idea links">
-      {IDEA_CARDS.map((card) => (
-        <a href={card.href} class={`tag tag-${card.category}`} data-cursor="READ">
-          {card.title}
-        </a>
-      ))}
-    </div>
   </div>
 </BaseLayout>
 
