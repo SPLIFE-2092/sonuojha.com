@@ -4,6 +4,7 @@ description: "Every freelancer should become an entrepreneur—the shift from se
 date: 2026-12-20
 category: "economic"
 categoryLabel: "Economic"
+topic: "mission-2047"
 backLinkLabel: "Explore Economic"
 backLinkHref: "/economic"
 ---

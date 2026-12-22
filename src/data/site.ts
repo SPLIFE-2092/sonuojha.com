@@ -35,18 +35,114 @@ export const PORTFOLIO_WORKS = [
   { id: 14, slug: 'clicksp-workers', title: 'Click SP Workers', tag: 'Edge Web App', url: 'https://clicksp.clickcareernow.workers.dev', image: '/works/clicksp-workers.webp' },
 ];
 
-export const IDEA_CARDS = [
-  { title: 'Dewey', category: 'ideas', href: '/writing/why-rote-learning-fails-dewey' },
-  { title: 'Gramsci', category: 'ideas', href: '/ideas#gramsci' },
-  { title: 'Sanatana Dharma', category: 'ideas', href: '/ideas#dharma' },
-  { title: 'Cricket', category: 'culture', href: '/ideas#culture' },
-  { title: 'Cinema & Joker', category: 'culture', href: '/ideas#culture' },
-  { title: 'Markets', category: 'markets', href: '/writing/markets-are-arithmetic' },
-  { title: 'Mission 2047', category: 'economic', href: '/writing/freelancing-is-not-a-business' },
-  { title: 'Writers', category: 'culture', href: '/ideas#writers' },
-  { title: 'AI & Python', category: 'economic', href: '/economic#web' },
-  { title: 'GST & Tax', category: 'economic', href: '/economic#tax' },
+export interface TopicInfo {
+  slug: string;
+  title: string;
+  shortTitle: string;
+  category: 'economic' | 'ideas' | 'markets' | 'culture';
+  categoryLabel: string;
+  tagline: string;
+  intro: string;
+}
+
+export const TOPICS: TopicInfo[] = [
+  {
+    slug: 'dewey',
+    title: 'John Dewey & Education',
+    shortTitle: 'Dewey',
+    category: 'ideas',
+    categoryLabel: 'Education',
+    tagline: 'Learning by doing, not memorizing for exams.',
+    intro: 'Education is the biggest tool we have. Here I write about John Dewey, experiential teaching, and why rote learning fails curious minds.',
+  },
+  {
+    slug: 'gramsci',
+    title: 'Antonio Gramsci & Political Science',
+    shortTitle: 'Gramsci',
+    category: 'ideas',
+    categoryLabel: 'Political Science',
+    tagline: 'Power, institutions, narratives, and everyday common sense.',
+    intro: 'Notes on political theory, cultural hegemony, society, and how institutions shape the ideas people accept without questioning.',
+  },
+  {
+    slug: 'sanatana-dharma',
+    title: 'Sanatana Dharma',
+    shortTitle: 'Sanatana Dharma',
+    category: 'ideas',
+    categoryLabel: 'Dharma & Thought',
+    tagline: 'Civilizational philosophy, texts, and comparative thought.',
+    intro: 'Reflections on Sanatana Dharma, Indian philosophical traditions, and comparative essays engaging with Abrahamic thought.',
+  },
+  {
+    slug: 'cricket',
+    title: 'Cricket',
+    shortTitle: 'Cricket',
+    category: 'culture',
+    categoryLabel: 'Cricket',
+    tagline: 'Reading the game beyond scorecards.',
+    intro: 'Analysis of players, match-ups, emerging talents, and the craft and psychology of cricket.',
+  },
+  {
+    slug: 'cinema-joker',
+    title: 'Cinema & The Joker',
+    shortTitle: 'Cinema & Joker',
+    category: 'culture',
+    categoryLabel: 'Cinema & TV',
+    tagline: 'Stories, TV shows, and morally ambiguous characters.',
+    intro: 'Essays on cinema, television, storytelling, and why characters like the Joker stay with us longer than perfect heroes.',
+  },
+  {
+    slug: 'markets',
+    title: 'Markets & Mutual Funds',
+    shortTitle: 'Markets',
+    category: 'markets',
+    categoryLabel: 'Markets',
+    tagline: 'Arithmetic, risk, mutual funds, and chart structure.',
+    intro: 'Educational research on mutual funds, trading arithmetic, compounding, and chart patterns. Strictly educational—no stock tips.',
+  },
+  {
+    slug: 'mission-2047',
+    title: 'Mission 2047',
+    shortTitle: 'Mission 2047',
+    category: 'economic',
+    categoryLabel: 'Mission 2047',
+    tagline: 'Every freelancer an entrepreneur.',
+    intro: 'Thoughts on entrepreneurship, building durable businesses instead of trading hours, and helping India grow economically by 2047.',
+  },
+  {
+    slug: 'writers',
+    title: 'Writers & Books',
+    shortTitle: 'Writers',
+    category: 'culture',
+    categoryLabel: 'Reading',
+    tagline: 'Books, thinkers, and ideas that stay.',
+    intro: 'Reflections on historians, economists, philosophers, and storytellers whose writing shaped how I see the world.',
+  },
+  {
+    slug: 'ai-python',
+    title: 'AI & Python',
+    shortTitle: 'AI & Python',
+    category: 'economic',
+    categoryLabel: 'Tech & Systems',
+    tagline: 'AI-orchestrated engineering, automation, and lean web builds.',
+    intro: 'Practical notes on building websites, SEO/GEO, Python automation, and directing AI tools without bloat.',
+  },
+  {
+    slug: 'gst-tax',
+    title: 'GST & Income Tax',
+    shortTitle: 'GST & Tax',
+    category: 'economic',
+    categoryLabel: 'Taxation',
+    tagline: 'Clear compliance systems since 2017.',
+    intro: 'Practical explanations of GST, income tax, and clean compliance habits for Indian entrepreneurs and small businesses.',
+  },
 ];
+
+export const IDEA_CARDS = TOPICS.map((t) => ({
+  title: t.shortTitle,
+  category: t.category,
+  href: `/topics/${t.slug}`,
+}));
 
 export function whatsappUrl(customMessage?: string) {
   const msg = encodeURIComponent(customMessage ?? SITE.whatsappText);

@@ -1,0 +1,170 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE, TOPICS, type TopicInfo } from '../../data/site';
+
+export async function getStaticPaths() {
+  return TOPICS.map((topic) => ({
+    params: { slug: topic.slug },
+    props: { topic },
+  }));
+}
+
+interface Props {
+  topic: TopicInfo;
+}
+
+const { topic } = Astro.props;
+const allPosts = (await getCollection('writing')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+const topicPosts = allPosts.filter((p) => p.data.topic === topic.slug);
+---
+
+<BaseLayout title={`${topic.title} — ${SITE.name}`} description={topic.intro}>
+  <section class="topic-wrap">
+    <a href="/about" class="back-link">← Back to About</a>
+    <div class="topic-head">
+      <span class={`tag tag-${topic.category}`}>{topic.categoryLabel}</span>
+      <h1>{topic.title}</h1>
+      <span class="gold-rule"></span>
+      <p class="topic-tagline">{topic.tagline}</p>
+      <p class="topic-intro">{topic.intro}</p>
+    </div>
+
+    <div class="blogs-section">
+      <h2>Blogs &amp; Notes</h2>
+      {topicPosts.length > 0 ? (
+        <div class="post-list">
+          {topicPosts.map((post) => (
+            <a href={`/writing/${post.id}`} class="post-item" data-cursor="READ">
+              <div class="post-meta">
+                <span class={`tag tag-${post.data.category}`}>{post.data.categoryLabel}</span>
+                <time datetime={post.data.date.toISOString()}>
+                  {post.data.date.toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' })}
+                </time>
+              </div>
+              <h3>{post.data.title}</h3>
+              <p>{post.data.description}</p>
+            </a>
+          ))}
+        </div>
+      ) : (
+        <div class="empty-blogs">
+          <p>First essays on <strong>{topic.title}</strong> are being written.</p>
+          <a href="/writing" class="btn-secondary">Browse All Essays</a>
+        </div>
+      )}
+    </div>
+
+    <div class="other-topics">
+      <h2>Explore Other Topics</h2>
+      <div class="topic-pills">
+        {TOPICS.filter((t) => t.slug !== topic.slug).map((t) => (
+          <a href={`/topics/${t.slug}`} class={`tag tag-${t.category}`} data-cursor="READ">
+            {t.shortTitle}
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .topic-wrap {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 112px 24px 72px;
+  }
+  .back-link {
+    display: inline-block;
+    margin-bottom: 24px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .back-link:hover {
+    color: var(--maroon);
+  }
+  .topic-head h1 {
+    font-size: clamp(2.1rem, 4.2vw, 3.2rem);
+    margin-top: 14px;
+    line-height: 1.14;
+  }
+  .topic-tagline {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    color: var(--ink);
+    margin: 0 0 12px;
+  }
+  .topic-intro {
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--muted);
+    margin: 0 0 48px;
+  }
+  .blogs-section h2,
+  .other-topics h2 {
+    font-size: 1.4rem;
+    margin-bottom: 18px;
+  }
+  .post-list {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--border);
+  }
+  .post-item {
+    display: block;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--border);
+    color: var(--ink);
+  }
+  .post-item:hover h3 {
+    color: var(--maroon);
+  }
+  .post-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .post-item h3 {
+    font-size: 1.45rem;
+    margin-bottom: 8px;
+    transition: color 0.2s ease;
+  }
+  .post-item p {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+  .empty-blogs {
+    padding: 28px;
+    border: 1px solid var(--border);
+    background-color: var(--paper-muted);
+    border-radius: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .empty-blogs p {
+    margin: 0;
+    font-size: 0.96rem;
+    color: var(--ink-soft);
+  }
+  .other-topics {
+    margin-top: 56px;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+  }
+  .topic-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+</style>

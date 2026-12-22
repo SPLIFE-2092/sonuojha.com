@@ -4,6 +4,7 @@ description: "Why clear evidence, simple language, and first-principles thinking
 date: 2026-12-10
 category: "ideas"
 categoryLabel: "Ideas"
+topic: "writers"
 backLinkLabel: "Explore Ideas"
 backLinkHref: "/ideas"
 ---

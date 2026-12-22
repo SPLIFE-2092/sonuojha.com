@@ -9,6 +9,7 @@ const writing = defineCollection({
     date: z.coerce.date(),
     category: z.enum(['economic', 'ideas', 'markets', 'culture']),
     categoryLabel: z.string(),
+    topic: z.string().optional(),
     backLinkLabel: z.string().default('Explore Economic'),
     backLinkHref: z.string().default('/economic'),
   }),
