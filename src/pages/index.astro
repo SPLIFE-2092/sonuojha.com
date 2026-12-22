@@ -2,25 +2,23 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { PORTFOLIO_WORKS, SITE, whatsappUrl } from '../data/site';
 
-// Duplicate works for seamless infinite marquee loop
-const loopWorks = [...PORTFOLIO_WORKS, ...PORTFOLIO_WORKS];
+const total = PORTFOLIO_WORKS.length;
 ---
 
 <BaseLayout cinema={true} showFooter={false} title={`${SITE.name} — ${SITE.role}`}>
   <section class="cinema-stage" aria-label="Featured live websites showcase">
-    <!-- Giant ghost title behind strip -->
+    <!-- Giant ghost title behind cylinder -->
     <div class="ghost-title" id="ghost-title" aria-hidden="true">BeUdyami</div>
 
-    <!-- Auto-moving infinite horizontal strip -->
-    <div class="strip-viewport" id="strip-viewport">
-      <div class="strip-track" id="strip-track">
-        {loopWorks.map((work, idx) => (
+    <!-- True 3D Cylindrical Perspective Stage -->
+    <div class="cylinder-viewport" id="cylinder-viewport">
+      <div class="cylinder-ring" id="cylinder-ring" data-count={total}>
+        {PORTFOLIO_WORKS.map((work, idx) => (
           <button
             type="button"
             class="work-card"
             data-url={work.url}
             data-title={work.title}
-            data-tag={work.tag}
             data-index={idx}
             data-cursor="EXPAND"
             aria-label={`Open live preview of ${work.title}`}
@@ -145,33 +143,50 @@ const loopWorks = [...PORTFOLIO_WORKS, ...PORTFOLIO_WORKS];
     user-select: none;
   }
 
-  .strip-viewport {
+  .cylinder-viewport {
     position: relative;
     width: 100%;
-    overflow: hidden;
-    padding: 40px 0;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 1400px;
+    perspective-origin: 50% 50%;
     z-index: 2;
+    cursor: grab;
+    touch-action: pan-y;
+    overflow: hidden;
   }
 
-  .strip-track {
-    display: flex;
-    gap: 24px;
-    width: max-content;
+  .cylinder-viewport:active {
+    cursor: grabbing;
+  }
+
+  .cylinder-ring {
+    position: relative;
+    width: 310px;
+    height: 196px;
+    transform-style: preserve-3d;
     will-change: transform;
   }
 
   .work-card {
-    flex: 0 0 320px;
-    height: 220px;
+    position: absolute;
+    inset: 0;
+    width: 310px;
+    height: 196px;
     padding: 0;
     border: 1px solid var(--cinema-border);
     background-color: var(--cinema-surface);
     color: var(--cinema-ink);
-    border-radius: 6px;
+    border-radius: 8px;
     cursor: pointer;
     overflow: hidden;
-    text-align: left;
-    transition: border-color 0.25s ease, transform 0.3s var(--ease-spring);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    will-change: transform, opacity;
+    transition: border-color 0.25s ease;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
   }
 
   .work-card:hover {
@@ -184,6 +199,7 @@ const loopWorks = [...PORTFOLIO_WORKS, ...PORTFOLIO_WORKS];
     height: 100%;
     object-fit: cover;
     object-position: top;
+    pointer-events: none;
   }
 
   /* Magnetic Book Me */
@@ -421,9 +437,13 @@ const loopWorks = [...PORTFOLIO_WORKS, ...PORTFOLIO_WORKS];
   }
 
   @media (max-width: 680px) {
+    .cylinder-ring,
     .work-card {
-      flex: 0 0 260px;
-      height: 185px;
+      width: 240px;
+      height: 152px;
+    }
+    .cylinder-viewport {
+      perspective: 1000px;
     }
     .rotating-badge {
       width: 74px;
@@ -438,36 +458,104 @@ const loopWorks = [...PORTFOLIO_WORKS, ...PORTFOLIO_WORKS];
   import { gsap } from 'gsap';
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const track = document.getElementById('strip-track');
-  const viewport = document.getElementById('strip-viewport');
+  const ring = document.getElementById('cylinder-ring');
+  const viewport = document.getElementById('cylinder-viewport');
   const ghostTitle = document.getElementById('ghost-title');
+  const cards = Array.from(document.querySelectorAll<HTMLButtonElement>('.work-card'));
+  const count = cards.length;
+  const stepAngle = 360 / count;
 
+  let radius = window.innerWidth < 680 ? 520 : 760;
+  let angle = 0;
+  let targetAngle = 0;
   let paused = false;
+  let dragging = false;
+  let dragStartX = 0;
+  let dragMoved = false;
   let modalOpen = false;
-  let x = 0;
-  let speed = 1.6;
-  let currentSpeed = speed;
+  let lastFrontIdx = -1;
 
-  if (track && viewport && !reduced) {
-    const step = () => {
-      const targetSpeed = paused || modalOpen ? 0 : speed;
-      currentSpeed += (targetSpeed - currentSpeed) * 0.08;
-      x -= currentSpeed;
+  function layoutCards() {
+    radius = window.innerWidth < 680 ? 520 : 760;
+    cards.forEach((card, i) => {
+      const a = i * stepAngle;
+      card.style.transform = `rotateY(${a}deg) translateZ(${radius}px)`;
+    });
+  }
 
-      const halfWidth = track.scrollWidth / 2;
-      if (Math.abs(x) >= halfWidth) {
-        x += halfWidth;
+  function updateDepthAndGhost() {
+    let frontIdx = 0;
+    let bestCos = -2;
+    cards.forEach((card, i) => {
+      const worldDeg = ((i * stepAngle + angle) % 360 + 360) % 360;
+      const rad = (worldDeg * Math.PI) / 180;
+      const cos = Math.cos(rad);
+      if (cos > bestCos) {
+        bestCos = cos;
+        frontIdx = i;
       }
+      // Subtle depth fade for cards curving behind
+      const opacity = Math.max(0.18, Math.min(1, (cos + 1) / 1.45));
+      card.style.opacity = opacity.toFixed(3);
+    });
+    if (frontIdx !== lastFrontIdx) {
+      lastFrontIdx = frontIdx;
+      const title = cards[frontIdx]?.getAttribute('data-title');
+      if (ghostTitle && title) ghostTitle.textContent = title;
+    }
+  }
 
-      const skew = -currentSpeed * 1.4;
-      gsap.set(track, { x, skewX: skew });
-      requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
+  if (ring && viewport) {
+    layoutCards();
+    updateDepthAndGhost();
+    window.addEventListener('resize', layoutCards);
 
-    viewport.addEventListener('mouseenter', () => { paused = true; });
-    viewport.addEventListener('mouseleave', () => { paused = false; });
-    viewport.addEventListener('touchstart', () => { paused = !paused; }, { passive: true });
+    if (!reduced) {
+      const tick = () => {
+        if (!paused && !dragging && !modalOpen) {
+          targetAngle -= 0.12;
+        }
+        angle += (targetAngle - angle) * 0.08;
+        ring.style.transform = `translateZ(${-radius * 0.18}px) rotateX(-3deg) rotateY(${angle}deg)`;
+        updateDepthAndGhost();
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+
+      // Wheel/scroll spins the cylinder smoothly
+      viewport.addEventListener(
+        'wheel',
+        (e) => {
+          if (modalOpen) return;
+          e.preventDefault();
+          targetAngle -= (e.deltaY + e.deltaX) * 0.09;
+        },
+        { passive: false }
+      );
+
+      // Hover pauses auto-rotation
+      viewport.addEventListener('mouseenter', () => { paused = true; });
+      viewport.addEventListener('mouseleave', () => { paused = false; dragging = false; });
+
+      // Pointer drag spins the cylinder with inertia
+      viewport.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        dragMoved = false;
+        dragStartX = e.clientX;
+      });
+      window.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - dragStartX;
+        if (Math.abs(dx) > 5) dragMoved = true;
+        targetAngle += dx * 0.28;
+        dragStartX = e.clientX;
+      });
+      window.addEventListener('pointerup', () => {
+        dragging = false;
+      });
+    } else {
+      ring.style.transform = `translateZ(${-radius * 0.18}px) rotateY(0deg)`;
+    }
   }
 
   // Update ghost title on card hover + open live site modal on click
@@ -483,6 +571,7 @@ const loopWorks = [...PORTFOLIO_WORKS, ...PORTFOLIO_WORKS];
     });
 
     card.addEventListener('click', () => {
+      if (dragMoved) return;
       const url = card.getAttribute('data-url') || '';
       const title = card.getAttribute('data-title') || '';
       if (!modal || !iframe) return;
