@@ -23,7 +23,7 @@ const topicPosts = allPosts.filter((p) => p.data.topic === topic.slug);
 
 <BaseLayout title={`${topic.title} — ${SITE.name}`} description={topic.intro}>
   <section class="topic-wrap">
-    <a href="/about" class="back-link">← Back to About</a>
+    <a href="/ideas" class="back-link">← Back to Ideas</a>
     <div class="topic-head">
       <span class={`tag tag-${topic.category}`}>{topic.categoryLabel}</span>
       <h1>{topic.title}</h1>
