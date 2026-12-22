@@ -4,7 +4,7 @@ description: "Before listening to stories about stocks, understand compounding, 
 date: 2026-12-15
 category: "markets"
 categoryLabel: "Markets"
-topic: "markets"
+topic: "markets-money"
 backLinkLabel: "Explore Economic"
 backLinkHref: "/economic#markets"
 ---

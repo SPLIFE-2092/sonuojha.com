@@ -4,7 +4,7 @@ description: "Memorizing answers creates exam passers, not thinkers. Learning by
 date: 2026-12-18
 category: "ideas"
 categoryLabel: "Education"
-topic: "dewey"
+topic: "education-dewey"
 backLinkLabel: "Explore Ideas"
 backLinkHref: "/ideas"
 ---

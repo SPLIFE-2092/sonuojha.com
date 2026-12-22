@@ -162,19 +162,16 @@ import { IDEA_CARDS, SITE } from '../data/site';
     color: var(--maroon);
   }
 
-  /* 3D Cylinder Overlay */
+  /* Full-viewport edge-to-edge 3D Cylinder Overlay */
   .cylinder-overlay {
     position: fixed;
     inset: 0;
+    width: 100vw;
     height: 100dvh;
     z-index: 180;
     background-color: var(--paper);
-    display: flex;
-    align-items: center;
-    justify-content: center;
     overflow: hidden;
-    padding-top: env(safe-area-inset-top, 0px);
-    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding: 0;
   }
 
   .cylinder-overlay[hidden] {
@@ -324,10 +321,32 @@ import { IDEA_CARDS, SITE } from '../data/site';
     ctx.lineWidth = 6;
     ctx.strokeRect(12, 12, canvas.width - 24, canvas.height - 24);
     ctx.fillStyle = isDark ? '#EDE6DA' : '#1A1A18';
-    ctx.font = '600 44px "Source Serif 4", Georgia, serif';
+    const fontSize = label.length > 26 ? 32 : 40;
+    ctx.font = `600 ${fontSize}px "Source Serif 4", Georgia, serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(label, canvas.width / 2, canvas.height / 2);
+
+    // Word-wrap long labels onto multiple lines cleanly
+    const words = label.split(' ');
+    const lines: string[] = [];
+    let current = '';
+    for (const w of words) {
+      const test = current ? `${current} ${w}` : w;
+      if (ctx.measureText(test).width > 430 && current) {
+        lines.push(current);
+        current = w;
+      } else {
+        current = test;
+      }
+    }
+    if (current) lines.push(current);
+
+    const lineH = fontSize * 1.25;
+    const startY = canvas.height / 2 - ((lines.length - 1) * lineH) / 2;
+    lines.forEach((line, i) => {
+      ctx.fillText(line, canvas.width / 2, startY + i * lineH);
+    });
+
     const texture = new THREE.CanvasTexture(canvas);
     texture.needsUpdate = true;
     return texture;
