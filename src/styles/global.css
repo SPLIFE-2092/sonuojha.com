@@ -354,10 +354,21 @@ h1, h2, h3, h4 {
 
 @media (max-width: 680px) {
   .site-chrome {
-    padding: 12px 16px;
+    padding: 10px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
   }
   .brand-sig {
-    width: 120px;
+    width: 100px;
+  }
+  .chrome-nav a {
+    padding: 5px 10px;
+    font-size: 0.66rem;
+  }
+  .chrome-actions {
+    gap: 6px;
   }
   .chrome-brand-sub {
     display: none;
@@ -366,6 +377,6 @@ h1, h2, h3, h4 {
     display: none;
   }
   .chrome-wa {
-    padding: 7px 10px;
+    padding: 6px 9px;
   }
 }

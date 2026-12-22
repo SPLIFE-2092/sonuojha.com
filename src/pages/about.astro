@@ -251,12 +251,23 @@ import { IDEA_CARDS, SITE } from '../data/site';
   }
 
   @media (max-width: 720px) {
-    .photo-stack,
-    .about-socials {
-      position: static;
-      margin-top: 32px;
+    .about-stage {
+      padding: 88px 20px 48px;
+      justify-content: flex-start;
+    }
+    .about-statement {
+      font-size: 1.55rem;
+      line-height: 1.32;
+    }
+    .photo-stack {
+      position: relative;
+      left: auto;
+      bottom: auto;
+      margin-top: 36px;
     }
     .about-socials {
+      position: static;
+      margin-top: 28px;
       flex-wrap: wrap;
     }
   }
