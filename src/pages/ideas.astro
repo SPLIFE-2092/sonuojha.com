@@ -9,7 +9,6 @@ import { SITE } from '../data/site';
   showFooter={false}
 >
   <section class="cylinder-page" aria-label="3D ideas cylinder">
-    <a href="/about" class="cylinder-back" data-cursor="BACK">← About</a>
     <div class="cylinder-center-portrait" aria-hidden="true">SO</div>
     <div class="cylinder-canvas-wrap" id="cylinder-mount"></div>
   </section>
@@ -24,28 +23,6 @@ import { SITE } from '../data/site';
     background-color: var(--paper);
     overflow: hidden;
     padding: 0;
-  }
-
-  .cylinder-back {
-    position: fixed;
-    top: calc(74px + env(safe-area-inset-top, 0px));
-    left: 24px;
-    z-index: 195;
-    padding: 7px 16px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    background: var(--paper-raised);
-    color: var(--ink);
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    text-decoration: none;
-  }
-
-  .cylinder-back:hover {
-    border-color: var(--maroon);
-    color: var(--maroon);
   }
 
   .cylinder-center-portrait {
@@ -82,10 +59,6 @@ import { SITE } from '../data/site';
   }
 
   @media (max-width: 680px) {
-    .cylinder-back {
-      top: calc(64px + env(safe-area-inset-top, 0px));
-      left: 16px;
-    }
     .cylinder-center-portrait {
       width: 68px;
       height: 68px;

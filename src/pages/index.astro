@@ -23,9 +23,16 @@ const total = PORTFOLIO_WORKS.length;
         </span>
       </span>
       <span class="mission-sub" id="mission-sub" aria-label="I build their websites. I handle their GST and income tax.">
-        {['I', 'build', 'their', 'websites.', 'I', 'handle', 'their', 'GST', '&', 'income', 'tax.'].map((w) => (
-          <span class="sub-word">{w}</span>
-        ))}
+        <span class="sub-line">
+          {['I', 'build', 'their', 'websites.'].map((w) => (
+            <span class="sub-word">{w}</span>
+          ))}
+        </span>
+        <span class="sub-line">
+          {['I', 'handle', 'their', 'GST', '&', 'income', 'tax.'].map((w) => (
+            <span class="sub-word">{w}</span>
+          ))}
+        </span>
       </span>
     </button>
 
@@ -65,27 +72,40 @@ const total = PORTFOLIO_WORKS.length;
         class="book-btn"
         data-cursor="BOOK"
       >
-        Book Me
+        Contact Me
       </button>
     </div>
 
-    <!-- Rotating badge bottom-right -->
-    <div class="rotating-badge" aria-hidden="true">
-      <svg viewBox="0 0 120 120" class="badge-svg">
+    <!-- Interactive rotating badge bottom-right -->
+    <button
+      type="button"
+      id="badge-btn"
+      class="rotating-badge"
+      aria-label="Open booking panel"
+      data-cursor="BOOK"
+    >
+      <span class="badge-halo" aria-hidden="true"></span>
+      <span class="badge-orbit" aria-hidden="true">
+        <span class="badge-orbit-dot"></span>
+      </span>
+      <svg viewBox="0 0 120 120" class="badge-svg" aria-hidden="true">
         <defs>
           <path
             id="badgeCircle"
-            d="M 60, 60 m -44, 0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0"
+            d="M 60, 60 m -46, 0 a 46,46 0 1,1 92,0 a 46,46 0 1,1 -92,0"
           />
         </defs>
         <text class="badge-text">
           <textPath href="#badgeCircle" startOffset="0%">
-            SONU OJHA • MISSION 2047 • BOOK ME •
+            SONU OJHA • MISSION 2047 •
           </textPath>
         </text>
       </svg>
-      <span class="badge-seal">SO</span>
-    </div>
+      <span class="badge-seal" aria-hidden="true">
+        <span class="badge-shine"></span>
+        <span class="badge-monogram">S<span class="badge-dot">.</span></span>
+      </span>
+    </button>
   </section>
 
   <!-- Live Website Expansion Modal -->
@@ -203,15 +223,24 @@ const total = PORTFOLIO_WORKS.length;
 
   .mission-sub {
     display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.34em;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
     font-family: var(--font-sans);
-    font-size: 0.78rem;
+    font-size: 20px;
     font-weight: 500;
-    letter-spacing: 0.04em;
-    color: var(--cinema-muted);
+    line-height: 1.45;
+    letter-spacing: 0.01em;
+    color: #EDE6DA;
     margin-top: 8px;
+  }
+
+  .sub-line {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: 0.28em;
+    white-space: nowrap;
   }
 
   .sub-word {
@@ -333,41 +362,167 @@ const total = PORTFOLIO_WORKS.length;
     background-color: var(--maroon-hover);
   }
 
-  /* Rotating Seal Badge */
+  /* Interactive Rotating Seal Badge */
   .rotating-badge {
     position: fixed;
     right: 22px;
     bottom: 18px;
-    width: 96px;
-    height: 96px;
+    width: 132px;
+    height: 132px;
     z-index: 40;
     display: flex;
     align-items: center;
     justify-content: center;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    opacity: 0;
+    transform: scale(0);
+    animation: badgeEntrance 600ms cubic-bezier(0.34, 1.56, 0.64, 1) 0.8s forwards;
+    transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .rotating-badge:hover {
+    transform: scale(1.08);
+  }
+
+  .rotating-badge:hover .badge-svg {
+    animation-play-state: paused;
+  }
+
+  .rotating-badge:focus-visible {
+    outline: 2px solid var(--maroon);
+    outline-offset: 4px;
+    border-radius: 50%;
+  }
+
+  @keyframes badgeEntrance {
+    from {
+      opacity: 0;
+      transform: scale(0);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  .badge-halo {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1.5px solid var(--gold);
     pointer-events: none;
+    opacity: 0;
+    animation: badgeHalo 2.6s ease-out infinite;
+  }
+
+  @keyframes badgeHalo {
+    0% {
+      transform: scale(0.86);
+      opacity: 0.72;
+    }
+    100% {
+      transform: scale(1.28);
+      opacity: 0;
+    }
+  }
+
+  .badge-orbit {
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: spinBadge 5s linear infinite;
+  }
+
+  .badge-orbit-dot {
+    position: absolute;
+    top: -3px;
+    left: 50%;
+    width: 7px;
+    height: 7px;
+    margin-left: -3.5px;
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 8px var(--gold), 0 0 14px rgba(201, 162, 39, 0.7);
   }
 
   .badge-svg {
+    position: relative;
     width: 100%;
     height: 100%;
-    animation: spinBadge 18s linear infinite;
+    animation: spinBadge 14s linear infinite;
   }
 
   .badge-text {
     font-family: var(--font-sans);
-    font-size: 8.6px;
+    font-size: 10.6px;
     font-weight: 600;
-    letter-spacing: 1.6px;
-    fill: var(--gold);
+    letter-spacing: 2.1px;
+    fill: var(--gold-soft);
     text-transform: uppercase;
   }
 
   .badge-seal {
     position: absolute;
+    width: 56%;
+    height: 56%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.16), transparent 55%), var(--maroon);
+    box-shadow: 0 6px 18px rgba(123, 45, 38, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .badge-shine {
+    position: absolute;
+    top: -40%;
+    left: -60%;
+    width: 55%;
+    height: 180%;
+    background: linear-gradient(90deg, transparent, rgba(250, 247, 242, 0.32), transparent);
+    transform: rotate(24deg) translateX(-140%);
+    opacity: 0;
+    animation: badgeShine 3.4s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  @keyframes badgeShine {
+    0% {
+      transform: rotate(24deg) translateX(-140%);
+      opacity: 0;
+    }
+    18% {
+      opacity: 0.9;
+    }
+    42% {
+      transform: rotate(24deg) translateX(360%);
+      opacity: 0;
+    }
+    100% {
+      transform: rotate(24deg) translateX(360%);
+      opacity: 0;
+    }
+  }
+
+  .badge-monogram {
+    position: relative;
+    z-index: 1;
     font-family: var(--font-serif);
-    font-size: 0.95rem;
+    font-size: 1.55rem;
     font-weight: 700;
-    color: var(--cinema-ink);
+    line-height: 1;
+    color: var(--paper);
+    letter-spacing: -0.02em;
+  }
+
+  .badge-dot {
+    color: var(--gold);
   }
 
   @keyframes spinBadge {
@@ -533,8 +688,25 @@ const total = PORTFOLIO_WORKS.length;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .badge-svg {
+    .rotating-badge {
       animation: none;
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+    .rotating-badge:hover {
+      transform: none;
+    }
+    .badge-svg,
+    .badge-halo,
+    .badge-orbit,
+    .badge-shine {
+      animation: none;
+    }
+    .badge-halo,
+    .badge-orbit,
+    .badge-shine {
+      display: none;
     }
   }
 
@@ -553,8 +725,8 @@ const total = PORTFOLIO_WORKS.length;
       line-height: 1.12;
     }
     .mission-sub {
-      font-size: 0.78rem;
-      max-width: 330px;
+      font-size: 17.5px;
+      max-width: none;
     }
     .cylinder-ring,
     .work-card {
@@ -569,10 +741,16 @@ const total = PORTFOLIO_WORKS.length;
       perspective: 1000px;
     }
     .rotating-badge {
-      width: 74px;
-      height: 74px;
+      width: 96px;
+      height: 96px;
       right: 12px;
       bottom: 14px;
+    }
+    .badge-monogram {
+      font-size: 1.15rem;
+    }
+    .book-wrap {
+      left: 40%;
     }
   }
 </style>
@@ -796,12 +974,31 @@ const total = PORTFOLIO_WORKS.length;
     });
   }
 
+  const badgeBtn = document.getElementById('badge-btn');
+
   bookBtn?.addEventListener('click', () => {
     if (!bookModal) return;
     modalOpen = true;
     bookModal.hidden = false;
     if (bookSheet && !reduced) {
-      gsap.fromTo(bookSheet, { opacity: 0, y: 28, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: 'back.out(1.8)' });
+      gsap.fromTo(bookSheet, { opacity: 0, x: 0, y: 28, scale: 0.94 }, { opacity: 1, x: 0, y: 0, scale: 1, duration: 0.45, ease: 'back.out(1.8)' });
+    }
+  });
+
+  badgeBtn?.addEventListener('click', () => {
+    if (!bookModal) return;
+    modalOpen = true;
+    bookModal.hidden = false;
+    if (bookSheet && !reduced) {
+      const bRect = badgeBtn.getBoundingClientRect();
+      const sRect = bookSheet.getBoundingClientRect();
+      const dx = (bRect.left + bRect.width / 2) - (sRect.left + sRect.width / 2);
+      const dy = (bRect.top + bRect.height / 2) - (sRect.top + sRect.height / 2);
+      gsap.fromTo(
+        bookSheet,
+        { opacity: 0, x: dx, y: dy, scale: 0.18 },
+        { opacity: 1, x: 0, y: 0, scale: 1, duration: 0.5, ease: 'back.out(1.6)' }
+      );
     }
   });
 
