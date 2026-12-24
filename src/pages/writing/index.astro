@@ -10,7 +10,6 @@ const posts = (await getCollection('writing')).sort(
 
 <BaseLayout title={`Writing — ${SITE.name}`} description="Essays on technology, taxation, markets, education, and ideas.">
   <section class="page-wrap">
-    <p class="eyebrow">Writing</p>
     <h1>Essays &amp; Notes</h1>
     <span class="gold-rule"></span>
     <p class="lead">Permanent, searchable essays connecting economic systems and philosophical ideas.</p>
@@ -18,9 +17,6 @@ const posts = (await getCollection('writing')).sort(
     <div class="post-list">
       {posts.map((post) => (
         <a href={`/writing/${post.id}`} class="post-item" data-cursor="READ">
-          <div class="post-meta">
-            <span class={`tag tag-${post.data.category}`}>{post.data.categoryLabel}</span>
-          </div>
           <h2>{post.data.title}</h2>
           <p>{post.data.description}</p>
         </a>
