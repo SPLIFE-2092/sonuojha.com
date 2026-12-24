@@ -133,7 +133,7 @@ async function handleContact(request, env) {
 
   const apiKey = env.RESEND_API_KEY;
   const toEmail = env.CONTACT_TO_EMAIL;
-  const fromEmail = env.CONTACT_FROM_EMAIL || 'sonuojha.com <onboarding@resend.dev>';
+  const fromEmail = env.CONTACT_FROM_EMAIL || 'Sonu Ojha <ideas@sonuojha.com>';
 
   if (!apiKey || !toEmail) {
     return json({ ok: false, error: 'Email service is not configured yet. Please use WhatsApp below.' }, 503);
@@ -203,7 +203,7 @@ async function handleNewsletterSubscribe(request, env, origin) {
 
   const apiKey = env.RESEND_API_KEY;
   const audienceId = env.RESEND_AUDIENCE_ID;
-  const fromEmail = env.NEWSLETTER_FROM_EMAIL || env.CONTACT_FROM_EMAIL || 'Sonu Ojha <onboarding@resend.dev>';
+  const fromEmail = env.NEWSLETTER_FROM_EMAIL || env.CONTACT_FROM_EMAIL || 'Sonu Ojha <ideas@sonuojha.com>';
   const secret = env.NEWSLETTER_SECRET || apiKey;
 
   if (!apiKey || !audienceId) {
