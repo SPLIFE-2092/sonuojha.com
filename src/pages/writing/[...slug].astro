@@ -4,6 +4,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { SITE, TOPICS, whatsappUrl } from '../../data/site';
 import NewsletterForm from '../../components/NewsletterForm.astro';
 import ContactModal from '../../components/ContactModal.astro';
+import NewsletterPopup from '../../components/NewsletterPopup.astro';
 
 export async function getStaticPaths() {
   const posts = await getCollection('writing');
@@ -252,6 +253,7 @@ const articleSchema = {
     </aside>
   </div>
   <ContactModal contextTitle={post.data.title} />
+  <NewsletterPopup />
 </BaseLayout>
 
 <style>

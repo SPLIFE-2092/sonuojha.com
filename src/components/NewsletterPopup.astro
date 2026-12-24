@@ -1,0 +1,142 @@
+---
+import NewsletterForm from './NewsletterForm.astro';
+---
+
+<aside
+  class="nl-popup"
+  id="nl-popup"
+  hidden
+  role="dialog"
+  aria-label="Subscribe to newsletter"
+>
+  <button type="button" class="nl-popup-close" id="nl-popup-close" aria-label="Close newsletter prompt">✕</button>
+  <p class="nl-popup-kicker">Enjoying this essay?</p>
+  <NewsletterForm variant="footer" idPrefix="popup" />
+</aside>
+
+<style>
+  .nl-popup {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 160;
+    width: min(360px, calc(100vw - 32px));
+    padding: 20px 22px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--gold);
+    background-color: var(--paper-raised);
+    color: var(--ink);
+    box-shadow: 0 18px 40px rgba(20, 18, 16, 0.28);
+    animation: nlPopupIn 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .nl-popup[hidden] {
+    display: none;
+  }
+
+  @keyframes nlPopupIn {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .nl-popup-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.78rem;
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  .nl-popup-close:hover {
+    color: var(--ink);
+    border-color: var(--gold);
+  }
+
+  .nl-popup-kicker {
+    margin: 0 0 6px;
+    font-family: var(--font-sans);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  .nl-popup :global(.newsletter-footer) {
+    margin-bottom: 0;
+    max-width: none;
+  }
+
+  @media (max-width: 680px) {
+    .nl-popup {
+      right: 16px;
+      left: 16px;
+      bottom: 16px;
+      width: auto;
+    }
+  }
+</style>
+
+<script>
+  const popup = document.getElementById('nl-popup');
+  const closeBtn = document.getElementById('nl-popup-close');
+  const STORAGE_KEY = 'so-nl-popup-shown';
+
+  if (popup) {
+    let triggered = false;
+    try {
+      triggered = sessionStorage.getItem(STORAGE_KEY) === '1';
+    } catch {}
+
+    const dismiss = () => {
+      popup.hidden = true;
+      try {
+        sessionStorage.setItem(STORAGE_KEY, '1');
+      } catch {}
+    };
+
+    closeBtn?.addEventListener('click', dismiss);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !popup.hidden) dismiss();
+    });
+
+    if (!triggered) {
+      const onScroll = () => {
+        if (triggered) return;
+        const article = document.querySelector('article');
+        const target = article || document.documentElement;
+        const rect = target.getBoundingClientRect();
+        const total = article ? rect.height : document.documentElement.scrollHeight - window.innerHeight;
+        if (total <= 0) return;
+
+        const scrolled = article ? Math.max(0, window.innerHeight - rect.top) : window.scrollY;
+        const progress = scrolled / total;
+
+        if (progress >= 0.7) {
+          triggered = true;
+          popup.hidden = false;
+          try {
+            sessionStorage.setItem(STORAGE_KEY, '1');
+          } catch {}
+          window.removeEventListener('scroll', onScroll);
+        }
+      };
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+    }
+  }
+</script>
