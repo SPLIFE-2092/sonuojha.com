@@ -38,6 +38,9 @@ const relatedPosts = allPosts
 
 const otherTopics = TOPICS.filter((t) => t.slug !== post.data.topic).slice(0, 3);
 const articleUrl = new URL(Astro.url.pathname, SITE.url).href;
+const waShareText = `Ye achha laga, padh ke dekhna: "${post.data.title}" — ${articleUrl}`;
+const xShareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(`${post.data.title} — by Sonu Ojha`)}&url=${encodeURIComponent(articleUrl)}`;
+const liShareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(articleUrl)}`;
 
 const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 
@@ -109,6 +112,13 @@ const articleSchema = {
         Written by <a href="/about"><strong>Sonu Ojha</strong></a>, Founder,{' '}
         <a href={SITE.beudyamiUrl} target="_blank" rel="noopener noreferrer">BeUdyami</a>
       </p>
+      <div class="share-row share-top" aria-label="Share this essay">
+        <a href={`https://wa.me/?text=${encodeURIComponent(waShareText)}`} target="_blank" rel="noopener noreferrer" class="share-btn">WhatsApp</a>
+        <a href={xShareUrl} target="_blank" rel="noopener noreferrer" class="share-btn">X</a>
+        <a href={liShareUrl} target="_blank" rel="noopener noreferrer" class="share-btn">LinkedIn</a>
+        <button type="button" class="share-btn js-copy-link" data-url={articleUrl}>Copy Link</button>
+        <button type="button" class="share-btn js-native-share" data-title={post.data.title} data-url={articleUrl} hidden>Share</button>
+      </div>
       <span class="gold-rule"></span>
     </div>
   </section>
@@ -149,19 +159,15 @@ const articleSchema = {
       </aside>
 
       <!-- Share Buttons -->
-      <div class="share-row" aria-label="Share this essay">
-        <span class="share-label">Share:</span>
-        <a
-          href={`https://wa.me/?text=${encodeURIComponent(`${post.data.title} — ${articleUrl}`)}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="share-btn"
-        >
-          WhatsApp ↗
-        </a>
-        <button type="button" class="share-btn" id="copy-link-btn" data-url={articleUrl}>
-          Copy Link
-        </button>
+      <div class="share-box" aria-label="Ye article share karo">
+        <p class="share-heading">Ye article share karo</p>
+        <div class="share-row">
+          <a href={`https://wa.me/?text=${encodeURIComponent(waShareText)}`} target="_blank" rel="noopener noreferrer" class="share-btn share-btn-lg">WhatsApp</a>
+          <a href={xShareUrl} target="_blank" rel="noopener noreferrer" class="share-btn share-btn-lg">X</a>
+          <a href={liShareUrl} target="_blank" rel="noopener noreferrer" class="share-btn share-btn-lg">LinkedIn</a>
+          <button type="button" class="share-btn share-btn-lg js-copy-link" data-url={articleUrl}>Copy Link</button>
+          <button type="button" class="share-btn share-btn-lg js-native-share" data-title={post.data.title} data-url={articleUrl} hidden>Share</button>
+        </div>
       </div>
 
       <!-- Related Essays from same topic -->
@@ -430,38 +436,55 @@ const articleSchema = {
   }
 
   /* Share row */
+  .share-top {
+    margin: 18px 0 6px;
+  }
+
+  .share-box {
+    margin: 28px 0 36px;
+    padding: 22px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background-color: var(--paper-muted);
+  }
+
+  .share-heading {
+    margin: 0 0 14px;
+    font-family: var(--font-serif);
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
   .share-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 10px;
-    margin: 20px 0 36px;
-  }
-
-  .share-label {
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--muted);
   }
 
   .share-btn {
     padding: 7px 14px;
     border-radius: 999px;
-    border: 1px solid var(--border);
-    background-color: var(--paper-raised);
+    border: 1px solid var(--gold);
+    background-color: transparent;
     color: var(--ink);
     font-family: var(--font-sans);
     font-size: 0.78rem;
     font-weight: 600;
     cursor: pointer;
     text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s var(--ease-spring);
   }
 
   .share-btn:hover {
-    border-color: var(--maroon);
-    color: var(--maroon);
+    background-color: var(--gold);
+    color: #141210;
+  }
+
+  .share-btn-lg {
+    padding: 9px 18px;
+    font-size: 0.82rem;
   }
 
   /* Related essays */
@@ -705,16 +728,31 @@ const articleSchema = {
     bar.style.width = `${Math.min(100, Math.max(0, pct))}%`;
   }, { passive: true });
 
-  // Copy link share button
-  const copyBtn = document.getElementById('copy-link-btn');
-  copyBtn?.addEventListener('click', async () => {
-    const url = copyBtn.getAttribute('data-url') || window.location.href;
-    try {
-      await navigator.clipboard.writeText(url);
-      copyBtn.textContent = 'Copied ✓';
-      setTimeout(() => { copyBtn.textContent = 'Copy Link'; }, 1800);
-    } catch {}
+  // Copy link share buttons
+  document.querySelectorAll<HTMLButtonElement>('.js-copy-link').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const url = btn.getAttribute('data-url') || window.location.href;
+      try {
+        await navigator.clipboard.writeText(url);
+        btn.textContent = 'Link copied ✓';
+        setTimeout(() => { btn.textContent = 'Copy Link'; }, 1800);
+      } catch {}
+    });
   });
+
+  // Native share sheet on mobile where supported
+  if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+    document.querySelectorAll<HTMLButtonElement>('.js-native-share').forEach((btn) => {
+      btn.hidden = false;
+      btn.addEventListener('click', async () => {
+        const title = btn.getAttribute('data-title') || document.title;
+        const url = btn.getAttribute('data-url') || window.location.href;
+        try {
+          await navigator.share({ title, text: `${title} — by Sonu Ojha`, url });
+        } catch {}
+      });
+    });
+  }
 
   // Active TOC link highlight on scroll
   const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.toc-link'));
