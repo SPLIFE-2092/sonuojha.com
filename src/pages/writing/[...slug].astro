@@ -1,7 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { SITE, TOPICS } from '../../data/site';
+import { SITE, TOPICS, whatsappUrl } from '../../data/site';
 
 export async function getStaticPaths() {
   const posts = await getCollection('writing');
@@ -11,14 +11,35 @@ export async function getStaticPaths() {
   }));
 }
 
+const ACCENT_MAP: Record<string, string> = {
+  'education-dewey': '#C9A227',
+  'politics-gramsci': '#8B9BB0',
+  'dharma-traditions': '#D97724',
+  'sports-health': '#E07A2B',
+  'cinema-joker': '#4F7AA3',
+  'markets-money': '#3F8F5F',
+  'mission-2047': '#D4AF37',
+  'books-writers': '#9C6F44',
+  'gst-tax': '#9E3A32',
+  'humans-life': '#C47A7A',
+};
+
 const { post } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
 
 const topicInfo = TOPICS.find((t) => t.slug === post.data.topic);
+const topicAccent = (post.data.topic && ACCENT_MAP[post.data.topic]) || '#C9A227';
+const heroImage = post.data.topic ? `/topics/${post.data.topic}.webp` : null;
+
 const allPosts = await getCollection('writing');
 const relatedPosts = allPosts
   .filter((p) => p.id !== post.id && post.data.topic && p.data.topic === post.data.topic)
   .slice(0, 3);
+
+const otherTopics = TOPICS.filter((t) => t.slug !== post.data.topic).slice(0, 3);
+const articleUrl = new URL(Astro.url.pathname, SITE.url).href;
+
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 
 const faqSchema =
   post.data.faqs && post.data.faqs.length > 0
@@ -41,7 +62,7 @@ const articleSchema = {
   '@type': 'BlogPosting',
   headline: post.data.title,
   description: post.data.description,
-  url: new URL(Astro.url.pathname, SITE.url).href,
+  url: articleUrl,
   author: {
     '@type': 'Person',
     name: SITE.name,
@@ -70,9 +91,16 @@ const articleSchema = {
   {faqSchema && (
     <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
   )}
+
   <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
-  <article class="article-wrap">
-    <header class="article-head">
+
+  <!-- Full-width hero band with subtle topic tint & image -->
+  <section class="article-hero-band" style={`--topic-accent: ${topicAccent};`}>
+    {heroImage && (
+      <img src={heroImage} alt={topicInfo?.title ?? post.data.categoryLabel} class="hero-band-img" width="512" height="280" loading="eager" />
+    )}
+    <div class="hero-band-scrim" aria-hidden="true"></div>
+    <div class="hero-band-inner">
       <div class="article-meta">
         <span class={`tag tag-${post.data.category}`}>{post.data.categoryLabel}</span>
       </div>
@@ -82,58 +110,142 @@ const articleSchema = {
         <a href={SITE.beudyamiUrl} target="_blank" rel="noopener noreferrer">BeUdyami</a>
       </p>
       <span class="gold-rule"></span>
+    </div>
+  </section>
+
+  <!-- 3-Column Editorial Shell -->
+  <div class="article-shell" style={`--topic-accent: ${topicAccent};`}>
+    <!-- Left sticky Table of Contents -->
+    <aside class="side-left" aria-label="On this page">
+      <div class="sticky-inner">
+        <p class="side-label">In This Essay</p>
+        <nav class="toc-nav" id="toc-nav">
+          <a href="#essay-top" class="toc-link is-active">Overview</a>
+          {tocHeadings.map((h) => (
+            <a href={`#${h.slug}`} class="toc-link">{h.text}</a>
+          ))}
+          {relatedPosts.length > 0 && (
+            <a href="#keep-reading" class="toc-link">Keep Reading</a>
+          )}
+          <a href="#explore-more" class="toc-link">Explore Ideas</a>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- Main 760px Reading Column -->
+    <article class="article-main" id="essay-top">
       {post.data.aeoAnswer && (
         <aside class="aeo-box" aria-label="Direct Answer">
           <strong>Direct Answer:</strong> {post.data.aeoAnswer}
         </aside>
       )}
-    </header>
 
-    <div class="article-body">
-      <Content />
-    </div>
-
-    <aside class="authors-note" aria-label="Author's Note">
-      <strong>Author's Note:</strong> These reflections are personal views shared for honest thinking and discussion, with no intention to hurt any individual, community, or belief.
-    </aside>
-
-    <section class="author-box" aria-label="About the author">
-      <div class="author-monogram" aria-hidden="true">S.</div>
-      <div>
-        <p class="author-name">Written by <a href="/about">Sonu Ojha</a></p>
-        <p class="author-bio">
-          Founder, <a href={SITE.beudyamiUrl} target="_blank" rel="noopener noreferrer">BeUdyami</a>.
-          Building lean websites, handling GST &amp; income tax, and writing on education, economics, Dharma, and ideas.
-        </p>
+      <div class="article-body" id="article-body">
+        <Content />
       </div>
-    </section>
 
-    {relatedPosts.length > 0 && (
-      <section class="related-wrap" aria-label="More essays on this topic">
-        <h2>Keep Reading</h2>
-        <div class="related-list">
-          {relatedPosts.map((rel) => (
-            <a href={`/writing/${rel.id}`} class="related-item" data-cursor="READ">
-              <span class="related-title">{rel.data.title}</span>
-              <span class="related-desc">{rel.data.description}</span>
+      <aside class="authors-note" aria-label="Author's Note">
+        <strong>Author's Note:</strong> These reflections are personal views shared for honest thinking and discussion, with no intention to hurt any individual, community, or belief.
+      </aside>
+
+      <!-- Share Buttons -->
+      <div class="share-row" aria-label="Share this essay">
+        <span class="share-label">Share:</span>
+        <a
+          href={`https://wa.me/?text=${encodeURIComponent(`${post.data.title} — ${articleUrl}`)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="share-btn"
+        >
+          WhatsApp ↗
+        </a>
+        <button type="button" class="share-btn" id="copy-link-btn" data-url={articleUrl}>
+          Copy Link
+        </button>
+      </div>
+
+      <!-- Related Essays from same topic -->
+      {relatedPosts.length > 0 && (
+        <section class="related-wrap" id="keep-reading" aria-label="More essays on this topic">
+          <h2>Keep Reading</h2>
+          <div class="related-list">
+            {relatedPosts.map((rel) => (
+              <a href={`/writing/${rel.id}`} class="related-item" data-cursor="READ">
+                <span class="related-title">{rel.data.title}</span>
+                <span class="related-desc">{rel.data.description}</span>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <!-- Bottom 3 Related Idea Cards -->
+      <section class="bottom-ideas" id="explore-more" aria-label="Explore more ideas">
+        <div class="bottom-ideas-head">
+          <h2>Explore Other Ideas</h2>
+          <a href="/ideas" class="back-cylinder-link">← Exploring Ideas</a>
+        </div>
+        <div class="mini-ideas-grid">
+          {otherTopics.map((t) => (
+            <a href={`/topics/${t.slug}`} class="mini-idea-card" data-cursor="READ">
+              <img src={`/topics/${t.slug}.webp`} alt={t.title} width="512" height="280" loading="lazy" />
+              <div class="mini-idea-text">
+                <strong>{t.title}</strong>
+                <span>{t.tagline}</span>
+              </div>
             </a>
           ))}
         </div>
       </section>
-    )}
 
-    <footer class="article-end">
-      {topicInfo ? (
-        <a href={`/topics/${topicInfo.slug}`} class="btn-secondary">
-          ← All {topicInfo.shortTitle} Essays
-        </a>
-      ) : (
-        <a href={post.data.backLinkHref} class="btn-secondary">
-          ← {post.data.backLinkLabel}
-        </a>
-      )}
-    </footer>
-  </article>
+      <footer class="article-end">
+        {topicInfo ? (
+          <a href={`/topics/${topicInfo.slug}`} class="btn-secondary">
+            ← All {topicInfo.shortTitle} Essays
+          </a>
+        ) : (
+          <a href={post.data.backLinkHref} class="btn-secondary">
+            ← {post.data.backLinkLabel}
+          </a>
+        )}
+        <a href="/ideas" class="btn-primary">Exploring Ideas</a>
+      </footer>
+    </article>
+
+    <!-- Right sticky Author Card + 3 Related Topics -->
+    <aside class="side-right" aria-label="Author and related topics">
+      <div class="sticky-inner">
+        <div class="author-card">
+          <div class="author-monogram" aria-hidden="true">S.</div>
+          <p class="author-name">Sonu Ojha</p>
+          <p class="author-role">Founder, BeUdyami</p>
+          <p class="author-bio">
+            Websites, GST &amp; income tax, and honest writing on ideas.
+          </p>
+          <a
+            href={whatsappUrl(`Hi Sonu, I read "${post.data.title}" on sonuojha.com and would like to connect.`)}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-primary author-cta"
+          >
+            Book Me
+          </a>
+        </div>
+
+        <div class="side-ideas">
+          <p class="side-label">Aur Ideas</p>
+          <div class="side-idea-list">
+            {otherTopics.map((t) => (
+              <a href={`/topics/${t.slug}`} class="side-idea-item">
+                <img src={`/topics/${t.slug}.webp`} alt={t.title} width="512" height="280" loading="lazy" />
+                <span>{t.shortTitle}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
 </BaseLayout>
 
 <style>
@@ -141,42 +253,174 @@ const articleSchema = {
     position: fixed;
     top: 0;
     left: 0;
-    height: 2px;
+    height: 3px;
     width: 0%;
     background-color: var(--gold);
-    z-index: 120;
+    z-index: 140;
+    transition: width 0.08s linear;
   }
-  .article-wrap {
-    max-width: 680px;
+
+  /* Hero Band */
+  .article-hero-band {
+    position: relative;
+    width: 100%;
+    padding: 112px 24px 44px;
+    overflow: hidden;
+    background-color: var(--paper-muted);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .hero-band-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.22;
+    pointer-events: none;
+  }
+
+  .hero-band-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, var(--paper) 0%, transparent 100%);
+    opacity: 0.65;
+    pointer-events: none;
+  }
+
+  .hero-band-inner {
+    position: relative;
+    z-index: 2;
+    max-width: 760px;
     margin: 0 auto;
-    padding: 120px 24px 72px;
   }
+
   .article-meta {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    font-size: 0.8rem;
-    color: var(--muted);
     margin-bottom: 14px;
   }
-  .article-head h1 {
-    font-size: clamp(2rem, 4vw, 2.75rem);
-    line-height: 1.16;
+
+  .hero-band-inner h1 {
+    font-size: clamp(2rem, 4vw, 2.9rem);
+    line-height: 1.15;
+    color: var(--ink);
   }
+
   .article-byline {
     margin: 12px 0 0;
     font-family: var(--font-sans);
-    font-size: 0.86rem;
+    font-size: 0.88rem;
     color: var(--muted);
   }
+
   .article-byline a {
     color: var(--ink);
   }
+
   .article-byline a:hover {
     color: var(--maroon);
   }
+
+  /* 3-column layout */
+  .article-shell {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+    display: grid;
+    grid-template-columns: 200px minmax(0, 760px) 240px;
+    justify-content: center;
+    gap: 40px;
+    align-items: start;
+  }
+
+  .sticky-inner {
+    position: sticky;
+    top: 96px;
+  }
+
+  .side-label {
+    margin: 0 0 12px;
+    font-family: var(--font-sans);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--cat-ideas);
+  }
+
+  /* Left TOC */
+  .toc-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border-left: 1px solid var(--border);
+    padding-left: 14px;
+  }
+
+  .toc-link {
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    line-height: 1.4;
+    color: var(--muted);
+    transition: color 0.2s ease;
+  }
+
+  .toc-link:hover,
+  .toc-link.is-active {
+    color: var(--gold);
+    font-weight: 600;
+  }
+
+  /* Main Reading Column */
+  .article-main {
+    min-width: 0;
+  }
+
+  .aeo-box {
+    margin: 0 0 32px;
+    padding: 18px 22px;
+    border-left: 3px solid var(--gold);
+    background-color: var(--paper-muted);
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+    line-height: 1.65;
+    color: var(--ink-soft);
+  }
+
+  .article-body {
+    font-family: var(--font-serif);
+    font-size: 19px;
+    line-height: 1.75;
+    color: var(--ink);
+  }
+
+  .article-body :global(p) {
+    margin: 0 0 1.45em;
+  }
+
+  .article-body :global(h2),
+  .article-body :global(h3) {
+    margin: 2em 0 0.7em;
+    scroll-margin-top: 96px;
+  }
+
+  .article-body :global(blockquote) {
+    margin: 2em 0;
+    padding: 8px 0 8px 24px;
+    border-left: 3px solid var(--gold);
+    font-family: var(--font-serif);
+    font-size: 1.38rem;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+
+  .article-body :global(a) {
+    color: var(--maroon);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
   .authors-note {
-    margin: 36px 0 24px;
+    margin: 40px 0 22px;
     padding: 14px 18px;
     border-left: 2px solid var(--border);
     font-family: var(--font-sans);
@@ -184,82 +428,61 @@ const articleSchema = {
     line-height: 1.6;
     color: var(--muted);
   }
-  .author-box {
+
+  /* Share row */
+  .share-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 16px;
-    padding: 20px;
-    border: 1px solid var(--border);
-    background-color: var(--paper-raised);
-    border-radius: 6px;
-    margin-bottom: 12px;
+    gap: 10px;
+    margin: 20px 0 36px;
   }
-  .author-monogram {
-    flex: 0 0 46px;
-    width: 46px;
-    height: 46px;
-    border-radius: 10px;
-    background-color: var(--maroon);
-    color: var(--paper);
-    font-family: var(--font-serif);
-    font-size: 1.35rem;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .author-name {
-    margin: 0 0 4px;
-    font-family: var(--font-sans);
-    font-size: 0.92rem;
+
+  .share-label {
+    font-size: 0.78rem;
     font-weight: 600;
-    color: var(--ink);
-  }
-  .author-bio {
-    margin: 0;
-    font-family: var(--font-sans);
-    font-size: 0.84rem;
-    line-height: 1.55;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     color: var(--muted);
   }
-  .aeo-box {
-    margin: 20px 0 32px;
-    padding: 16px 20px;
-    border-left: 3px solid var(--gold);
-    background-color: var(--paper-muted);
-    font-family: var(--font-sans);
-    font-size: 0.94rem;
-    line-height: 1.65;
-    color: var(--ink-soft);
-  }
-  .article-body {
-    font-family: var(--font-serif);
-    font-size: 1.15rem;
-    line-height: 1.75;
+
+  .share-btn {
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background-color: var(--paper-raised);
     color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
   }
-  .article-body :global(p) {
-    margin: 0 0 1.4em;
-  }
-  .article-body :global(a) {
+
+  .share-btn:hover {
+    border-color: var(--maroon);
     color: var(--maroon);
-    text-decoration: underline;
-    text-underline-offset: 3px;
   }
+
+  /* Related essays */
   .related-wrap {
-    margin-top: 52px;
+    margin-top: 44px;
     padding-top: 28px;
     border-top: 1px solid var(--border);
   }
-  .related-wrap h2 {
-    font-size: 1.35rem;
+
+  .related-wrap h2,
+  .bottom-ideas h2 {
+    font-size: 1.4rem;
     margin: 0 0 18px;
   }
+
   .related-list {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 12px;
   }
+
   .related-item {
     display: flex;
     flex-direction: column;
@@ -269,30 +492,211 @@ const articleSchema = {
     background-color: var(--paper-raised);
     border-radius: 6px;
     color: var(--ink);
-    transition: border-color 0.2s ease;
   }
+
   .related-item:hover {
     border-color: var(--maroon);
     color: var(--ink);
   }
+
   .related-title {
     font-family: var(--font-serif);
     font-size: 1.12rem;
     font-weight: 600;
   }
+
   .related-desc {
     font-size: 0.86rem;
     line-height: 1.5;
     color: var(--muted);
   }
+
+  /* Bottom 3 idea cards */
+  .bottom-ideas {
+    margin-top: 44px;
+    padding-top: 28px;
+    border-top: 1px solid var(--border);
+  }
+
+  .bottom-ideas-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .back-cylinder-link {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--maroon);
+  }
+
+  .mini-ideas-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .mini-idea-card {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    background-color: var(--paper-raised);
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mini-idea-card:hover {
+    border-color: var(--gold);
+  }
+
+  .mini-idea-card img {
+    width: 100%;
+    height: 92px;
+    object-fit: cover;
+    display: block;
+  }
+
+  .mini-idea-text {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .mini-idea-text strong {
+    font-family: var(--font-serif);
+    font-size: 0.98rem;
+  }
+
+  .mini-idea-text span {
+    font-size: 0.76rem;
+    line-height: 1.4;
+    color: var(--muted);
+  }
+
   .article-end {
     margin-top: 32px;
     display: flex;
-    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  /* Right sidebar */
+  .author-card {
+    border: 1px solid var(--border);
+    background-color: var(--paper-raised);
+    border-radius: 8px;
+    padding: 20px;
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  .author-monogram {
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 12px;
+    border-radius: 12px;
+    background-color: var(--maroon);
+    color: var(--paper);
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .author-name {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .author-role {
+    margin: 2px 0 10px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--cat-ideas);
+  }
+
+  .author-bio {
+    margin: 0 0 16px;
+    font-size: 0.82rem;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+
+  .author-cta {
+    width: 100%;
+    padding: 9px 14px;
+    font-size: 0.76rem;
+  }
+
+  .side-idea-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .side-idea-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background-color: var(--paper-raised);
+    color: var(--ink);
+    font-size: 0.82rem;
+    font-weight: 500;
+  }
+
+  .side-idea-item:hover {
+    border-color: var(--gold);
+  }
+
+  .side-idea-item img {
+    width: 48px;
+    height: 34px;
+    object-fit: cover;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+
+  /* Responsive: sidebars drop cleanly below column on tablet/mobile */
+  @media (max-width: 1120px) {
+    .article-shell {
+      grid-template-columns: minmax(0, 760px);
+      gap: 32px;
+      padding: 28px 20px 64px;
+    }
+    .sticky-inner {
+      position: static;
+    }
+    .side-left {
+      order: 2;
+    }
+    .article-main {
+      order: 1;
+    }
+    .side-right {
+      order: 3;
+    }
+    .mini-ideas-grid {
+      grid-template-columns: 1fr;
+    }
   }
 </style>
 
 <script>
+  // Smooth reading progress bar
   const bar = document.getElementById('reading-progress');
   window.addEventListener('scroll', () => {
     if (!bar) return;
@@ -300,4 +704,37 @@ const articleSchema = {
     const pct = (h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)) * 100;
     bar.style.width = `${Math.min(100, Math.max(0, pct))}%`;
   }, { passive: true });
+
+  // Copy link share button
+  const copyBtn = document.getElementById('copy-link-btn');
+  copyBtn?.addEventListener('click', async () => {
+    const url = copyBtn.getAttribute('data-url') || window.location.href;
+    try {
+      await navigator.clipboard.writeText(url);
+      copyBtn.textContent = 'Copied ✓';
+      setTimeout(() => { copyBtn.textContent = 'Copy Link'; }, 1800);
+    } catch {}
+  });
+
+  // Active TOC link highlight on scroll
+  const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.toc-link'));
+  const targets = tocLinks
+    .map((a) => document.querySelector(a.getAttribute('href') || ''))
+    .filter((el): el is Element => Boolean(el));
+
+  if ('IntersectionObserver' in window && targets.length > 0) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && entry.target.id) {
+            tocLinks.forEach((a) => {
+              a.classList.toggle('is-active', a.getAttribute('href') === `#${entry.target.id}`);
+            });
+          }
+        });
+      },
+      { rootMargin: '-20% 0px -65% 0px' }
+    );
+    targets.forEach((t) => observer.observe(t));
+  }
 </script>
