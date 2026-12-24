@@ -123,34 +123,69 @@ const total = PORTFOLIO_WORKS.length;
     </div>
   </div>
 
-  <!-- Booking Panel Modal -->
+  <!-- In-App Booking & Contact Panel Modal -->
   <div class="book-modal" id="book-modal" hidden aria-modal="true" role="dialog" aria-label="Contact Sonu Ojha">
     <div class="book-sheet" id="book-sheet">
       <button type="button" class="book-close" id="book-close" aria-label="Close contact panel">✕</button>
-      <p class="book-kicker">BeUdyami · Direct Access</p>
+      <p class="book-kicker">BeUdyami · Direct Enquiry</p>
       <h2>Let's build something useful.</h2>
       <span class="gold-rule"></span>
-      <p class="book-copy">
-        Websites, SEO &amp; GEO, or GST and income tax clarity—pick the fastest door.
-      </p>
-      <div class="book-options">
-        <a
-          href={whatsappUrl("Hi Sonu, I want to book a call via sonuojha.com.")}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="btn-primary"
-          data-cursor="TALK"
-        >
-          Chat on WhatsApp ↗
-        </a>
-        <a
-          href={SITE.socials.instagram}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="book-alt"
-        >
-          DM 'TRIAL' on Instagram ↗
-        </a>
+
+      <form id="contact-form" class="contact-form" novalidate>
+        <div class="topic-pills" role="radiogroup" aria-label="Enquiry topic">
+          <button type="button" class="topic-pill is-active" data-topic="Website / SEO" aria-pressed="true">Website / SEO</button>
+          <button type="button" class="topic-pill" data-topic="GST & Income Tax" aria-pressed="false">GST &amp; Income Tax</button>
+          <button type="button" class="topic-pill" data-topic="General Enquiry" aria-pressed="false">General</button>
+        </div>
+        <input type="hidden" name="topic" id="contact-topic" value="Website / SEO" />
+
+        <!-- Honeypot -->
+        <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp-field" aria-hidden="true" />
+
+        <div class="field-group">
+          <label for="contact-name">Your name *</label>
+          <input id="contact-name" name="name" type="text" required placeholder="Full name" autocomplete="name" />
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <label for="contact-phone">Phone / WhatsApp *</label>
+            <input id="contact-phone" name="phone" type="tel" required placeholder="+91 98765 43210" autocomplete="tel" />
+          </div>
+          <div class="field-group">
+            <label for="contact-email">Email (optional)</label>
+            <input id="contact-email" name="email" type="email" placeholder="you@example.com" autocomplete="email" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="contact-message">How can I help? (optional)</label>
+          <textarea id="contact-message" name="message" rows="3" placeholder="Tell me briefly about your business or question..."></textarea>
+        </div>
+
+        <p class="form-error" id="contact-error" hidden role="alert"></p>
+
+        <button type="submit" class="btn-primary form-submit" id="contact-submit">
+          Send Enquiry
+        </button>
+
+        <div class="book-direct-links">
+          <span>Prefer direct?</span>
+          <a href={whatsappUrl("Hi Sonu, I want to book a call via sonuojha.com.")} target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>
+          <a href={SITE.socials.instagram} target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+        </div>
+      </form>
+
+      <div id="contact-success" class="contact-success" hidden>
+        <p class="success-icon" aria-hidden="true">✓</p>
+        <h3>Enquiry received.</h3>
+        <p class="book-copy">Thanks for reaching out. I'll get back to you shortly.</p>
+        <div class="book-options">
+          <a id="success-whatsapp" href={whatsappUrl("Hi Sonu, I just sent an enquiry on sonuojha.com.")} target="_blank" rel="noopener noreferrer" class="btn-primary">
+            Also ping on WhatsApp ↗
+          </a>
+          <button type="button" class="book-alt" id="contact-reset">Send another message</button>
+        </div>
       </div>
     </div>
   </div>
@@ -682,11 +717,165 @@ const total = PORTFOLIO_WORKS.length;
     padding: 10px 20px;
     border-radius: 999px;
     border: 1px solid var(--cinema-ink);
+    background: transparent;
     color: var(--cinema-ink);
     font-size: 0.82rem;
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 14px;
+  }
+
+  .topic-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .topic-pill {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--cinema-border);
+    background: transparent;
+    color: var(--cinema-muted);
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .topic-pill.is-active,
+  .topic-pill:hover {
+    border-color: var(--gold);
+    color: var(--cinema-ink);
+    background-color: rgba(212, 175, 55, 0.14);
+  }
+
+  .hp-field {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .field-group label {
+    font-family: var(--font-sans);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--cinema-muted);
+  }
+
+  .field-group input,
+  .field-group textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--cinema-border);
+    background-color: var(--cinema-bg);
+    color: var(--cinema-ink);
+    font-family: var(--font-sans);
+    font-size: 0.88rem;
+    outline: none;
+    transition: border-color 0.2s ease;
+  }
+
+  .field-group input:focus,
+  .field-group textarea:focus {
+    border-color: var(--gold);
+  }
+
+  .form-error {
+    margin: 0;
+    font-size: 0.8rem;
+    color: #E07A6B;
+  }
+
+  .form-submit {
+    width: 100%;
+    margin-top: 2px;
+    cursor: pointer;
+  }
+
+  .form-submit:disabled {
+    opacity: 0.65;
+    cursor: wait;
+  }
+
+  .book-direct-links {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 4px;
+    font-size: 0.76rem;
+    color: var(--cinema-muted);
+  }
+
+  .book-direct-links a {
+    color: var(--gold);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .book-direct-links a:hover {
+    text-decoration: underline;
+  }
+
+  .contact-success {
+    text-align: center;
+    padding: 12px 0 4px;
+  }
+
+  .success-icon {
+    width: 44px;
+    height: 44px;
+    margin: 0 auto 12px;
+    border-radius: 50%;
+    border: 1.5px solid var(--gold);
+    color: var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  .contact-success h3 {
+    margin: 0 0 8px;
+    font-size: 1.5rem;
+  }
+
+  @media (max-width: 520px) {
+    .field-row {
+      grid-template-columns: 1fr;
+    }
+    .book-sheet {
+      padding: 26px 20px;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -1013,5 +1202,78 @@ const total = PORTFOLIO_WORKS.length;
   bookClose?.addEventListener('click', closeBook);
   bookModal?.addEventListener('click', (e) => {
     if (e.target === bookModal) closeBook();
+  });
+
+  // In-app contact form submission
+  const contactForm = document.getElementById('contact-form') as HTMLFormElement | null;
+  const contactTopic = document.getElementById('contact-topic') as HTMLInputElement | null;
+  const contactError = document.getElementById('contact-error');
+  const contactSubmit = document.getElementById('contact-submit') as HTMLButtonElement | null;
+  const contactSuccess = document.getElementById('contact-success');
+  const contactReset = document.getElementById('contact-reset');
+  const topicPills = document.querySelectorAll<HTMLButtonElement>('.topic-pill');
+
+  topicPills.forEach((pill) => {
+    pill.addEventListener('click', () => {
+      topicPills.forEach((p) => {
+        p.classList.remove('is-active');
+        p.setAttribute('aria-pressed', 'false');
+      });
+      pill.classList.add('is-active');
+      pill.setAttribute('aria-pressed', 'true');
+      if (contactTopic) contactTopic.value = pill.dataset.topic || 'General Enquiry';
+    });
+  });
+
+  contactForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!contactForm || !contactSubmit || !contactError) return;
+
+    const fd = new FormData(contactForm);
+    const payload = {
+      topic: String(fd.get('topic') || 'General Enquiry'),
+      name: String(fd.get('name') || '').trim(),
+      phone: String(fd.get('phone') || '').trim(),
+      email: String(fd.get('email') || '').trim(),
+      message: String(fd.get('message') || '').trim(),
+      website: String(fd.get('website') || '').trim(),
+    };
+
+    if (!payload.name || !payload.phone) {
+      contactError.textContent = 'Please enter your name and phone/WhatsApp number.';
+      contactError.hidden = false;
+      return;
+    }
+
+    contactError.hidden = true;
+    contactSubmit.disabled = true;
+    const origText = contactSubmit.textContent;
+    contactSubmit.textContent = 'Sending...';
+
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({ ok: false }));
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || 'Could not send enquiry right now. Please try WhatsApp below.');
+      }
+      contactForm.hidden = true;
+      if (contactSuccess) contactSuccess.hidden = false;
+      contactForm.reset();
+    } catch (err) {
+      contactError.textContent = err instanceof Error ? err.message : 'Something went wrong. Please try WhatsApp below.';
+      contactError.hidden = false;
+    } finally {
+      contactSubmit.disabled = false;
+      contactSubmit.textContent = origText;
+    }
+  });
+
+  contactReset?.addEventListener('click', () => {
+    if (contactSuccess) contactSuccess.hidden = true;
+    if (contactForm) contactForm.hidden = false;
   });
 </script>
