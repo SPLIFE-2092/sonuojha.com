@@ -38,7 +38,7 @@ const relatedPosts = allPosts
 
 const otherTopics = TOPICS.filter((t) => t.slug !== post.data.topic).slice(0, 3);
 const articleUrl = new URL(Astro.url.pathname, SITE.url).href;
-const waShareText = `Ye achha laga, padh ke dekhna: "${post.data.title}" — ${articleUrl}`;
+const waShareText = `Worth reading: "${post.data.title}" — ${articleUrl}`;
 const xShareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(`${post.data.title} — by Sonu Ojha`)}&url=${encodeURIComponent(articleUrl)}`;
 const liShareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(articleUrl)}`;
 
@@ -159,8 +159,8 @@ const articleSchema = {
       </aside>
 
       <!-- Share Buttons -->
-      <div class="share-box" aria-label="Ye article share karo">
-        <p class="share-heading">Ye article share karo</p>
+      <div class="share-box" aria-label="Share this article">
+        <p class="share-heading">Share this article</p>
         <div class="share-row">
           <a href={`https://wa.me/?text=${encodeURIComponent(waShareText)}`} target="_blank" rel="noopener noreferrer" class="share-btn share-btn-lg">WhatsApp</a>
           <a href={xShareUrl} target="_blank" rel="noopener noreferrer" class="share-btn share-btn-lg">X</a>
@@ -239,7 +239,7 @@ const articleSchema = {
         </div>
 
         <div class="side-ideas">
-          <p class="side-label">Aur Ideas</p>
+          <p class="side-label">Further Reading</p>
           <div class="side-idea-list">
             {otherTopics.map((t) => (
               <a href={`/topics/${t.slug}`} class="side-idea-item">
