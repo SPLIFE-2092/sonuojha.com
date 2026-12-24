@@ -30,7 +30,7 @@ export const PORTFOLIO_WORKS = [
   { id: 9, slug: 'shamim-hair', title: 'Shamim Hair Expert', tag: 'Local Business', url: 'https://shamim-hair-wig-expert.vercel.app', image: '/works/shamim-hair.webp' },
   { id: 10, slug: 'makeup-studio', title: 'Makeup Studio', tag: 'Portfolio Build', url: 'https://makeup-artist-website-z76k.vercel.app', image: '/works/makeup-studio.webp' },
   { id: 11, slug: 'sanjay-ojha', title: 'Sanjay Kumar Ojha', tag: 'Advocate Portfolio', url: 'https://sanjay-kumar-ojha-advocate.vercel.app', image: '/works/sanjay-ojha.webp' },
-  { id: 12, slug: 'radha-krishna', title: 'Radha Krishna Mobile', tag: 'Retail Website', url: 'https://radha-krishna-mobile.vercel.app', image: '/works/radha-krishna.webp' },
+  { id: 12, slug: 'sandeep-mobile', title: 'Sandeep Mobile', tag: 'Mobile & Appliance Showroom, Shahpur', url: 'https://sandeepmobile.beudyami.com/', image: '/works/sandeep-mobile.webp' },
   { id: 13, slug: 'click-sp', title: 'Click SP', tag: 'Digital Tools', url: 'https://click-sp.vercel.app', image: '/works/click-sp.webp' },
   { id: 14, slug: 'clicksp-workers', title: 'Click SP Workers', tag: 'Edge Web App', url: 'https://clicksp.clickcareernow.workers.dev', image: '/works/clicksp-workers.webp' },
 ];
