@@ -114,8 +114,8 @@ const ACCENT_MAP: Record<string, string> = {
 
   .cylinder-ring {
     position: relative;
-    width: 320px;
-    height: 440px;
+    width: 272px;
+    height: 374px;
     transform-style: preserve-3d;
     will-change: transform;
   }
@@ -123,8 +123,8 @@ const ACCENT_MAP: Record<string, string> = {
   .idea-card {
     position: absolute;
     inset: 0;
-    width: 320px;
-    height: 440px;
+    width: 272px;
+    height: 374px;
     display: flex;
     flex-direction: column;
     background-color: var(--cinema-surface);
@@ -278,7 +278,7 @@ const ACCENT_MAP: Record<string, string> = {
   const count = cards.length;
   const stepAngle = 360 / count;
 
-  let radius = window.innerWidth < 680 ? 440 : 620;
+  let radius = window.innerWidth < 680 ? 440 : 520;
   let angle = 0;
   let targetAngle = 0;
   let paused = false;
@@ -287,7 +287,7 @@ const ACCENT_MAP: Record<string, string> = {
   let dragMoved = false;
 
   function layoutCards() {
-    radius = window.innerWidth < 680 ? 440 : 620;
+    radius = window.innerWidth < 680 ? 440 : 520;
     cards.forEach((card, i) => {
       const a = i * stepAngle;
       card.style.transform = `rotateY(${a}deg) translateZ(${radius}px)`;
