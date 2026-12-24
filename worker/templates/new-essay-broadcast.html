@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ESSAY_TITLE}}</title>
+  </head>
+  <body style="margin:0; padding:0; background-color:#FAF7F2; color:#1A1A18; font-family: Georgia, 'Times New Roman', serif;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#FAF7F2; padding:32px 16px;">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:600px; background-color:#FFFFFF; border:1px solid #E3DACA; border-radius:8px; overflow:hidden;">
+            <!-- Header -->
+            <tr>
+              <td style="padding:24px 28px 18px; border-bottom:2px solid #C9A227;">
+                <p style="margin:0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size:11px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#7B2D26;">
+                  Sonu Ojha · New Essay
+                </p>
+              </td>
+            </tr>
+
+            <!-- Body -->
+            <tr>
+              <td style="padding:28px;">
+                <h1 style="margin:0 0 12px; font-size:26px; line-height:1.25; color:#1A1A18;">
+                  {{ESSAY_TITLE}}
+                </h1>
+                <p style="margin:0 0 20px; font-size:16px; line-height:1.65; color:#3D3A35;">
+                  {{ESSAY_SUMMARY}}
+                </p>
+
+                <!-- Direct Answer Box -->
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 24px; background-color:#F1EAE0; border-left:3px solid #C9A227; border-radius:4px;">
+                  <tr>
+                    <td style="padding:14px 18px;">
+                      <p style="margin:0 0 4px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size:10px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:#9A7B1A;">
+                        Direct Answer
+                      </p>
+                      <p style="margin:0; font-size:15px; line-height:1.6; color:#1A1A18;">
+                        {{DIRECT_ANSWER}}
+                      </p>
+                    </td>
+                  </tr>
+                </table>
+
+                <!-- CTA Button -->
+                <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+                  <tr>
+                    <td style="border-radius:999px; background-color:#7B2D26; border:1px solid #C9A227;">
+                      <a href="{{ESSAY_URL}}" target="_blank" style="display:inline-block; padding:12px 26px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size:13px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:#FAF7F2; text-decoration:none;">
+                        Read the essay →
+                      </a>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <!-- Footer -->
+            <tr>
+              <td style="padding:18px 28px; background-color:#F1EAE0; border-top:1px solid #E3DACA; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size:12px; line-height:1.5; color:#6B6660;">
+                <p style="margin:0 0 6px;">
+                  Written by Sonu Ojha, Founder at BeUdyami · <a href="https://sonuojha.com" style="color:#7B2D26; text-decoration:none;">sonuojha.com</a>
+                </p>
+                <p style="margin:0;">
+                  You're receiving this because you subscribed to essays on sonuojha.com.
+                  <a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="color:#7B2D26; text-decoration:underline;">Unsubscribe</a>
+                </p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

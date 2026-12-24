@@ -8,6 +8,7 @@ import '@fontsource/inter/600.css';
 import '@fontsource/inter/700.css';
 import '../styles/global.css';
 import { SITE } from '../data/site';
+import NewsletterForm from '../components/NewsletterForm.astro';
 
 interface Props {
   title?: string;
@@ -105,6 +106,7 @@ const personSchema = {
 
     {showFooter && (
       <footer class="site-footer">
+        <NewsletterForm variant="footer" idPrefix="footer" />
         <div>
           © {new Date().getFullYear()} {SITE.name} · {SITE.mission}
         </div>
