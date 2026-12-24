@@ -1,0 +1,393 @@
+---
+import { SITE, whatsappUrl } from '../data/site';
+
+interface Props {
+  contextTitle?: string;
+}
+
+const { contextTitle = '' } = Astro.props;
+const defaultWaText = contextTitle
+  ? `Hi Sonu, I read "${contextTitle}" on sonuojha.com and would like to connect.`
+  : 'Hi Sonu, I want to book a call via sonuojha.com.';
+---
+
+<div class="cm-modal" id="cm-modal" hidden aria-modal="true" role="dialog" aria-label="Contact Sonu Ojha">
+  <div class="cm-sheet" id="cm-sheet">
+    <button type="button" class="cm-close" id="cm-close" aria-label="Close contact panel">✕</button>
+    <p class="cm-kicker">BeUdyami · Direct Enquiry</p>
+    <h2>Let's build something useful.</h2>
+    <span class="gold-rule"></span>
+
+    <form id="cm-form" class="cm-form" novalidate>
+      <div class="cm-pills" role="radiogroup" aria-label="Enquiry topic">
+        <button type="button" class="cm-pill is-active" data-topic="Website / SEO" aria-pressed="true">Website / SEO</button>
+        <button type="button" class="cm-pill" data-topic="GST & Income Tax" aria-pressed="false">GST &amp; Income Tax</button>
+        <button type="button" class="cm-pill" data-topic="General Enquiry" aria-pressed="false">General</button>
+      </div>
+      <input type="hidden" name="topic" id="cm-topic" value="Website / SEO" />
+      <input type="text" name="website" tabindex="-1" autocomplete="off" class="cm-hp" aria-hidden="true" />
+
+      <div class="cm-field">
+        <label for="cm-name">Your name *</label>
+        <input id="cm-name" name="name" type="text" required placeholder="Full name" autocomplete="name" />
+      </div>
+
+      <div class="cm-row">
+        <div class="cm-field">
+          <label for="cm-phone">Phone / WhatsApp *</label>
+          <input id="cm-phone" name="phone" type="tel" required placeholder="+91 98765 43210" autocomplete="tel" />
+        </div>
+        <div class="cm-field">
+          <label for="cm-email">Email (optional)</label>
+          <input id="cm-email" name="email" type="email" placeholder="you@example.com" autocomplete="email" />
+        </div>
+      </div>
+
+      <div class="cm-field">
+        <label for="cm-message">How can I help? (optional)</label>
+        <textarea id="cm-message" name="message" rows="3" placeholder="Tell me briefly about your business or question..."></textarea>
+      </div>
+
+      <p class="cm-error" id="cm-error" hidden role="alert"></p>
+
+      <button type="submit" class="btn-primary cm-submit" id="cm-submit">Send Enquiry</button>
+
+      <div class="cm-direct">
+        <span>Prefer direct?</span>
+        <a href={whatsappUrl(defaultWaText)} target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>
+        <a href={SITE.socials.instagram} target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+      </div>
+    </form>
+
+    <div id="cm-success" class="cm-success" hidden>
+      <p class="cm-success-icon" aria-hidden="true">✓</p>
+      <h3>Enquiry received.</h3>
+      <p class="cm-success-copy">Thanks for reaching out. I'll get back to you shortly.</p>
+      <div class="cm-success-actions">
+        <a href={whatsappUrl(defaultWaText)} target="_blank" rel="noopener noreferrer" class="btn-primary">
+          Also ping on WhatsApp ↗
+        </a>
+        <button type="button" class="cm-reset" id="cm-reset">Send another message</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .cm-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 210;
+    background-color: rgba(20, 18, 16, 0.72);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .cm-modal[hidden] {
+    display: none;
+  }
+
+  .cm-sheet {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    padding: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--gold);
+    background-color: var(--paper-raised);
+    color: var(--ink);
+  }
+
+  .cm-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--ink);
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+
+  .cm-kicker {
+    margin: 0 0 8px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  .cm-sheet h2 {
+    font-size: 1.75rem;
+    line-height: 1.15;
+    margin: 0;
+  }
+
+  .cm-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 14px;
+  }
+
+  .cm-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .cm-pill {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .cm-pill.is-active,
+  .cm-pill:hover {
+    border-color: var(--gold);
+    color: var(--ink);
+    background-color: rgba(201, 162, 39, 0.12);
+  }
+
+  .cm-hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+
+  .cm-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .cm-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .cm-field label {
+    font-family: var(--font-sans);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .cm-field input,
+  .cm-field textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 0.88rem;
+    outline: none;
+  }
+
+  .cm-field input:focus,
+  .cm-field textarea:focus {
+    border-color: var(--gold);
+  }
+
+  .cm-error {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--maroon);
+  }
+
+  .cm-submit {
+    width: 100%;
+    margin-top: 2px;
+    cursor: pointer;
+  }
+
+  .cm-submit:disabled {
+    opacity: 0.65;
+    cursor: wait;
+  }
+
+  .cm-direct {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 4px;
+    font-size: 0.76rem;
+    color: var(--muted);
+  }
+
+  .cm-direct a {
+    color: var(--maroon);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .cm-direct a:hover {
+    text-decoration: underline;
+  }
+
+  .cm-success {
+    text-align: center;
+    padding: 12px 0 4px;
+  }
+
+  .cm-success-icon {
+    width: 44px;
+    height: 44px;
+    margin: 0 auto 12px;
+    border-radius: 50%;
+    border: 1.5px solid var(--gold);
+    color: var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  .cm-success h3 {
+    margin: 0 0 8px;
+    font-size: 1.5rem;
+  }
+
+  .cm-success-copy {
+    font-size: 0.92rem;
+    color: var(--muted);
+    margin: 0 0 18px;
+  }
+
+  .cm-success-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .cm-reset {
+    padding: 10px 20px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--ink);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  @media (max-width: 520px) {
+    .cm-row {
+      grid-template-columns: 1fr;
+    }
+    .cm-sheet {
+      padding: 26px 20px;
+    }
+  }
+</style>
+
+<script>
+  const modal = document.getElementById('cm-modal');
+  const closeBtn = document.getElementById('cm-close');
+  const form = document.getElementById('cm-form') as HTMLFormElement | null;
+  const topicInput = document.getElementById('cm-topic') as HTMLInputElement | null;
+  const errorEl = document.getElementById('cm-error');
+  const submitBtn = document.getElementById('cm-submit') as HTMLButtonElement | null;
+  const successEl = document.getElementById('cm-success');
+  const resetBtn = document.getElementById('cm-reset');
+  const pills = document.querySelectorAll<HTMLButtonElement>('.cm-pill');
+
+  document.querySelectorAll('[data-open-contact]').forEach((trigger) => {
+    trigger.addEventListener('click', () => {
+      if (modal) modal.hidden = false;
+    });
+  });
+
+  const closeModal = () => {
+    if (modal) modal.hidden = true;
+  };
+  closeBtn?.addEventListener('click', closeModal);
+  modal?.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+
+  pills.forEach((pill) => {
+    pill.addEventListener('click', () => {
+      pills.forEach((p) => {
+        p.classList.remove('is-active');
+        p.setAttribute('aria-pressed', 'false');
+      });
+      pill.classList.add('is-active');
+      pill.setAttribute('aria-pressed', 'true');
+      if (topicInput) topicInput.value = pill.dataset.topic || 'General Enquiry';
+    });
+  });
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!form || !submitBtn || !errorEl) return;
+
+    const fd = new FormData(form);
+    const payload = {
+      topic: String(fd.get('topic') || 'General Enquiry'),
+      name: String(fd.get('name') || '').trim(),
+      phone: String(fd.get('phone') || '').trim(),
+      email: String(fd.get('email') || '').trim(),
+      message: String(fd.get('message') || '').trim(),
+      website: String(fd.get('website') || '').trim(),
+    };
+
+    if (!payload.name || !payload.phone) {
+      errorEl.textContent = 'Please enter your name and phone/WhatsApp number.';
+      errorEl.hidden = false;
+      return;
+    }
+
+    errorEl.hidden = true;
+    submitBtn.disabled = true;
+    const orig = submitBtn.textContent;
+    submitBtn.textContent = 'Sending...';
+
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({ ok: false }));
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || 'Could not send enquiry right now. Please try WhatsApp below.');
+      }
+      form.hidden = true;
+      if (successEl) successEl.hidden = false;
+      form.reset();
+    } catch (err) {
+      errorEl.textContent = err instanceof Error ? err.message : 'Something went wrong. Please try WhatsApp below.';
+      errorEl.hidden = false;
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = orig;
+    }
+  });
+
+  resetBtn?.addEventListener('click', () => {
+    if (successEl) successEl.hidden = true;
+    if (form) form.hidden = false;
+  });
+</script>

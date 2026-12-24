@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { SITE, TOPICS, whatsappUrl } from '../../data/site';
 import NewsletterForm from '../../components/NewsletterForm.astro';
+import ContactModal from '../../components/ContactModal.astro';
 
 export async function getStaticPaths() {
   const posts = await getCollection('writing');
@@ -231,14 +232,9 @@ const articleSchema = {
           <p class="author-bio">
             Websites, GST &amp; income tax, and honest writing on ideas.
           </p>
-          <a
-            href={whatsappUrl(`Hi Sonu, I read "${post.data.title}" on sonuojha.com and would like to connect.`)}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn-primary author-cta"
-          >
+          <button type="button" class="btn-primary author-cta" data-open-contact>
             Contact Me
-          </a>
+          </button>
         </div>
 
         <div class="side-ideas">
@@ -255,6 +251,7 @@ const articleSchema = {
       </div>
     </aside>
   </div>
+  <ContactModal contextTitle={post.data.title} />
 </BaseLayout>
 
 <style>
