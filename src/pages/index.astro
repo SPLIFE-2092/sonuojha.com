@@ -77,12 +77,12 @@ const total = PORTFOLIO_WORKS.length;
     </div>
 
     <!-- Interactive rotating badge bottom-right -->
-    <button
-      type="button"
+    <a
+      href="/ideas"
       id="badge-btn"
       class="rotating-badge"
-      aria-label="Open contact panel"
-      data-cursor="CONTACT"
+      aria-label="Explore ideas"
+      data-cursor="IDEAS"
     >
       <span class="badge-halo" aria-hidden="true"></span>
       <span class="badge-orbit" aria-hidden="true">
@@ -105,7 +105,7 @@ const total = PORTFOLIO_WORKS.length;
         <span class="badge-shine"></span>
         <span class="badge-monogram">S<span class="badge-dot">.</span></span>
       </span>
-    </button>
+    </a>
   </section>
 
   <!-- Live Website Expansion Modal -->
@@ -1166,31 +1166,12 @@ const total = PORTFOLIO_WORKS.length;
     });
   }
 
-  const badgeBtn = document.getElementById('badge-btn');
-
   bookBtn?.addEventListener('click', () => {
     if (!bookModal) return;
     modalOpen = true;
     bookModal.hidden = false;
     if (bookSheet && !reduced) {
       gsap.fromTo(bookSheet, { opacity: 0, x: 0, y: 28, scale: 0.94 }, { opacity: 1, x: 0, y: 0, scale: 1, duration: 0.45, ease: 'back.out(1.8)' });
-    }
-  });
-
-  badgeBtn?.addEventListener('click', () => {
-    if (!bookModal) return;
-    modalOpen = true;
-    bookModal.hidden = false;
-    if (bookSheet && !reduced) {
-      const bRect = badgeBtn.getBoundingClientRect();
-      const sRect = bookSheet.getBoundingClientRect();
-      const dx = (bRect.left + bRect.width / 2) - (sRect.left + sRect.width / 2);
-      const dy = (bRect.top + bRect.height / 2) - (sRect.top + sRect.height / 2);
-      gsap.fromTo(
-        bookSheet,
-        { opacity: 0, x: dx, y: dy, scale: 0.18 },
-        { opacity: 1, x: 0, y: 0, scale: 1, duration: 0.5, ease: 'back.out(1.6)' }
-      );
     }
   });
 
